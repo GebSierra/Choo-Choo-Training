@@ -4,6 +4,7 @@
 // stretched sound; wrong taps never show a red X; nothing is written to progress; reduced motion; idle frames; three
 // phone sizes; the Previews entries. Run alone with `node test/proto-play.mjs`; SHOTS=1 also saves screenshots in
 // docs/screenshots/proto-play/ (390x844 each lesson, 915x412 for 1.2).
+import { plainVowels } from '../js/scripts.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB, silentWav } from './stubs.mjs';
@@ -165,7 +166,7 @@ async function walkLessons(browser, url, ok, mode) {
     await collectTts(page);
     if (s === 0) await nextStep(page, '/proto/play/1/task/1');
   }
-  ok(/Reading goes left to right\. Point and tap in order\./.test(await text(page, '.script-first') || ''), T('the grown-up script says "Reading goes left to right. Point and tap in order."'));
+  ok(/Reading goes left to right\. Point and tap in order\./.test(await text(page, '.script-text') || ''), T('the grown-up script says "Reading goes left to right. Point and tap in order."'));
   await nextStep(page, '/proto/play');
   ok(await page.locator('.pp-lesson').count() === 3, T('Finish returns to the chooser'));
 
@@ -209,7 +210,7 @@ async function walkLessons(browser, url, ok, mode) {
     await page.waitForFunction(([i, w]) => { const e = document.querySelector('.proto.pick'); return e && e.dataset.round === String(i) && e.dataset.target === w; }, [r, round.target], { timeout: 4000 });
     await page.waitForTimeout(700);
     if (rec) ok((await clips(page)).includes(`${round.target}.mp3`), T(`${round.target}: the smooth word recording played`));
-    else ok((await prompt(page)) === `Say: ${stretch(round)}`, T(`smooth prompt for ${round.target}: ${await prompt(page)}`));
+    else ok((await prompt(page)) === `Say: ${plainVowels(stretch(round))}`, T(`smooth prompt for ${round.target}: ${await prompt(page)}`));
     ok(await noLetters(page), T(`${round.target}: no letters in round A`));
     if (r === 0) { await shotOf(page, '13a-smooth-words'); }
     const wrong = round.options.find((w) => w !== round.target);
@@ -228,7 +229,7 @@ async function walkLessons(browser, url, ok, mode) {
     await page.waitForTimeout(700);
     ok((await sel(page, '.sg-dot').count()) === round.sounds.length && (await sel(page, '.sg-dot.lit').count()) === 0, T(`${round.target}: ${round.sounds.length} empty dots`));
     if (rec) ok((await clips(page)).includes(`${round.target}.mp3`), T(`${round.target}: the slow word recording played`));
-    else ok((await prompt(page)) === `Say: ${stretch(round)}`, T(`slow prompt for ${round.target}: ${await prompt(page)}`));
+    else ok((await prompt(page)) === `Say: ${plainVowels(stretch(round))}`, T(`slow prompt for ${round.target}: ${await prompt(page)}`));
     ok(await noLetters(page), T(`${round.target}: no letters in round B`));
     if (r === 0) await shotOf(page, '13b-break-empty');
     for (let k = 0; k < round.sounds.length; k++) {
@@ -253,7 +254,7 @@ async function walkLessons(browser, url, ok, mode) {
 async function tips({ browser, url, ok }) {
   const { ctx, page } = await open(browser, url, PHONE, '#/proto/play/3/task/0', { settings: { playSounds: false, fullInstructions: true } });
   const tip = await text(page, '.grown-tip');
-  ok(tip === 'Grown-up tip: Children blend better when sounds are stretched together ("mmmaaat") than chopped apart ("m... a... t"). Chopping makes them forget the first sound by the time they reach the last.', `1.3 shows tip 6 verbatim (${tip})`);
+  ok(tip.replace(/^(Grown-up tip:|Tip:?)\s*/, '') === 'Children blend better when sounds are stretched together ("mmmaaat") than chopped apart ("m... a... t"). Chopping makes them forget the first sound by the time they reach the last.', `1.3 shows tip 6 verbatim (${tip})`);
   const script = await text(page, '.script-text');
   ok(/Say the word smoothly/.test(script) && /sssuuunnn/.test(script), `1.3 script shows the smooth word (${script})`);
   await ctx.close();

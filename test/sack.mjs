@@ -5,7 +5,6 @@ import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
 import { audit } from './audit.mjs';
 import { tasksFor, practiceRounds } from '../js/lessons.js';
-import { firstSoundOut } from '../js/scripts.js';
 import { ROOT, startServer, loadPlaywright, launch, VIEWPORTS, newPage, touchDrag, SEEN, showStop } from './lib.mjs';
 
 const CURR = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum.json'), 'utf8'));
@@ -57,12 +56,10 @@ export async function practiceChecks({ browser, url, ok, CUR, vp, shot }) {
   ok(audited.length === 0, audited.join(' | '));
   ok(plan.length === 3 && plan[0].key === 's' && plan[0].word === 'snake', `${tag}: the plan opens with this lesson's sound (${plan.map((r) => r.word).join(', ')})`);
 
-  // The parent script (never spoken in quiet mode) says "Find the sssnake."
-  await page.locator('.script-toggle').click();
+  // The parent script (never spoken in quiet mode) asks "Which one starts with sss?"
   await page.waitForTimeout(300);
-  const scriptText = await page.locator('.script-sheet').innerText();
-  ok(scriptText.includes(`Find the ${firstSoundOut(plan[0].word, CUR.sounds)}`), `${tag}: the script says "Find the ${firstSoundOut(plan[0].word, CUR.sounds)}" (${scriptText.replace(/\s+/g, ' ').slice(0, 120)})`);
-  await page.locator('.sheet-close').click();
+  const scriptText = await page.locator('.script-strip').innerText();
+  ok(scriptText.includes('Which one starts with sss?'), `${tag}: the strip asks "Which one starts with sss?" (${scriptText.replace(/\s+/g, ' ').slice(0, 120)})`);
   await page.waitForTimeout(300);
 
   const before = await plain(page);

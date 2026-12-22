@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { GLYPHS, STROKE_WIDTH, XHEIGHT_TOP, BASELINE } from './glyphs.js';
 import { accentOf } from './theme.js';
 import { letterUnits, patternSpans } from './order.js';
+import { plainVowels } from './scripts.js';
 
 // An inline glyph of ours sized to sit in a line of Nunito: the x-height of the glyph box is .56em tall, a unit is .01047em,
 // and a tail below the baseline hangs below the line. Every taught letter is drawn this way in text a child reads.
@@ -48,7 +49,8 @@ export function letterText(text, { tint, label = true, only, level } = {}) {
 
 // Text that may contain the taught letter "a" standing alone, for example "Say a as in apple."
 // every: true draws every "a" in every word from the glyph (text a child reads).
-export function richText(text, { every } = {}) {
+export function richText(raw, { every } = {}) {
+  const text = plainVowels(raw); // the notation a grown-up can read on sight: ehh, ahh, ay, eye
   const frag = document.createDocumentFragment();
   if (every) {
     const sentence = h('span', { 'aria-label': labelOf(text), role: 'text' });

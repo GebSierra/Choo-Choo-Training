@@ -1,6 +1,7 @@
 // Tricky Sounds (checkpoint kind "contrast", ids x1 to x8; docs/LESSON-REBUILD.md section 12): placement, content (only taught letters, child words, the right tunnel), the
 // two new games (Two Tunnels, Which One?), Green Light on the two sounds, Ticket Check, the hold on the train, the passed-behind rule, the saved result, fit at three
 // phone sizes and heat. Run alone with `node test/tricky-sounds.mjs [--shots]`; shots go to docs/screenshots/tricky-sounds/.
+import { plainVowels } from '../js/scripts.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -96,7 +97,7 @@ async function seeded(browser, url, vp, doneN, route, { settings = {}, extra = {
   await made.page.goto(url + route);
   return made;
 }
-const first = (page) => page.locator('.script-first').innerText();
+const first = (page) => page.locator('.script-text').innerText();
 
 export async function screenChecks({ browser, url, ok }) {
   // every stop: the opening card, the four steps, the header
@@ -105,7 +106,7 @@ export async function screenChecks({ browser, url, ok }) {
     const { page, errors } = m;
     await page.waitForSelector('.review-intro');
     const t = await page.evaluate(() => ({ h1: document.querySelector('.review-intro h1').textContent, line: document.querySelector('.review-intro-line').textContent, art: !!document.querySelector('.review-intro-icon .magnify-art'), btn: (() => { const r = document.querySelector('.review-start').getBoundingClientRect(); return { h: r.height, w: r.width, text: document.querySelector('.review-start').textContent, inView: r.bottom <= innerHeight && r.right <= innerWidth }; })() }));
-    ok(t.h1 === 'Tricky Sounds' && t.line === k.line && t.art && t.btn.text === 'Start' && t.btn.h >= 48 && t.btn.inView, `${k.id}: the opening card says Tricky Sounds, names the sounds (“${t.line}”), has the magnifying glass and a big Start`);
+    ok(t.h1 === 'Tricky Sounds' && t.line === plainVowels(k.line) && t.art && t.btn.text === 'Start' && t.btn.h >= 48 && t.btn.inView, `${k.id}: the opening card says Tricky Sounds, names the sounds (“${t.line}”), has the magnifying glass and a big Start`);
     ok(k.id !== 'x2' || /h-/.test(t.line) && !/huh/.test(t.line), 'x2: the opening line names h- and never says "huh"');
     if (k.id === 'x2') await shot(page, 'x2-opening-card-390x844');
     if (k.id === 'x1') await shot(page, 'x1-opening-card-390x844');
@@ -118,6 +119,7 @@ export async function screenChecks({ browser, url, ok }) {
       const tip = await page.evaluate(() => document.body.textContent);
       if (i === 0 && k.id === 'x2') ok(tip.includes("Breathe it out, like fogging a mirror: h-. No 'huh.'"), 'x2: the grown-up is told to breathe it out like fogging a mirror');
       if (i === 0 && k.id === 'x2') ok((await page.locator('.script-text').innerText().catch(() => '')).includes("No 'huh.'") || tip.includes("No 'huh.'"), 'x2: the Two Tunnels script has the breathing line');
+      if ((await page.locator('.strip-btn').innerText().catch(() => '')) === 'OK') await page.click('.strip-btn'); // the tip shows first, once
       if (i === 2) {
         // Green Light: only the two sounds as targets, the other always on a lamp, lamps only taught letters
         const lit = new Set(); let targets = [];
@@ -132,7 +134,7 @@ export async function screenChecks({ browser, url, ok }) {
         }
         const sides = (l) => soundOfLetter(l);
         ok(targets.every((x) => k.pair.includes(sides(x))) && new Set(targets.map(sides)).size === 2, `${k.id} Green Light: targets are only ${k.pair.join(' and ')}, taking turns (${targets})`);
-        ok(/^Light for /.test(await first(page)), `${k.id} Green Light: the gist is "Light for ..." (${await first(page)})`);
+        ok(/Which light says /.test(await first(page)), `${k.id} Green Light: the strip asks "Which light says ..." (${await first(page)})`);
       }
       if (i === 3) {
         const o = await page.locator('.opt-card').count();
@@ -153,7 +155,8 @@ export async function screenChecks({ browser, url, ok }) {
     await page.waitForTimeout(900);
     const signs = await page.locator('.tunnel-sign').allInnerTexts();
     ok((await page.locator('.tunnel').count()) === 2 && (id !== 'x2' || ['a', 'o', 'i', ''].includes(signs[1].trim())) && (await page.locator('.tunnel-sign svg').count()) === 2, `${id} tunnels: two tunnels with their signs (${signs.map((s) => s.trim()).join(' | ')})`);
-    ok((await first(page)) === 'Which tunnel is it for?', `${id} tunnels: the gist is one wording`);
+    if (await page.locator('.strip-btn').innerText() === 'OK') await page.click('.strip-btn'); // a one-time tip comes first
+    ok(/“Which tunnel\?”/.test(await first(page)), `${id} tunnels: the strip asks "Which tunnel?"`);
     await shot(page, `${id}-two-tunnels-390x844`);
     const stars = () => page.locator('.star-row').getAttribute('data-filled');
     for (let r = 0; r < 6; r++) {
@@ -198,7 +201,7 @@ export async function screenChecks({ browser, url, ok }) {
       const letterRound = id === 'x7' && r < 2;
       ok(s.cards.length === 2 && s.cards.every((c) => c.h >= 48 && c.w >= 48), `${id} round ${r + 1}: two cards, 48 px targets`);
       ok(s.pillWho === 'Grown-up' && (letterRound ? s.hidden || /^Say: /.test(s.pill) : !s.hidden && s.pill === `Say: ${tg.word}`), `${id} round ${r + 1}: the grown-up's card says "${s.pill}"`);
-      ok(letterRound || (await first(page)) === (`Say: ${tg.word}. Which one?`.length <= 28 ? `Say: ${tg.word}. Which one?` : `Say: ${tg.word}.`) && (await first(page)).length <= 28, `${id} round ${r + 1}: the gist matches the round (${await first(page)})`);
+      ok(letterRound || (await first(page)).includes(`“Touch ${tg.word}.”`), `${id} round ${r + 1}: the gist matches the round (${await first(page)})`);
       if (id === 'x6' && ['fan', 'van'].includes(tg.word)) ok(s.cards.every((c) => c.pic && c.src.endsWith(`/${c.word}.webp`)), `${id} round ${r + 1}: fan and van show their own pictures (${s.cards.map((c) => c.src)})`);
       else ok(s.cards.every((c) => !c.pic), `${id} round ${r + 1}: no picture where a tile is missing`);
       if (r === 0) await shot(page, `${id}-which-one-390x844`);

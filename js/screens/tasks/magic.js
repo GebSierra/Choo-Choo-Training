@@ -1,3 +1,4 @@
+import { buildScript } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { huntBackdrop } from '../../art/train2d.js';
 import { letterFace } from '../../components/letter-face.js';
@@ -6,7 +7,6 @@ import { sayPrompt } from '../../components/say-sound.js';
 import { sparkle } from '../../components/sparkle.js';
 import { K, timers, watchSize, starRow, shake, shuffle } from '../../components/game-kit.js';
 import { accentOf } from '../../theme.js';
-import { fit } from '../../lessons.js';
 import { sfx } from '../../sfx.js';
 import { letterUnits, patternOf } from '../../order.js';
 
@@ -116,8 +116,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => parts,
-    gist: () => { const w = cur(); return fit(`Magic e: ${w.from} to ${w.to}.`, `${w.from} + e = ${w.to}`, `Make ${w.to}.`); },
-    script: () => 'Say the short word, then ask your child to couple the magic e car on to make the long word. For example: cap ... cape. Your child taps the e car that fits in the gap. Then look at the new word together: the e is silent and jumps back to the vowel, and the vowel says its name. The recording of the new word plays only when the speaker is tapped. If they are stuck, say both words slowly together: cap, then cape.',
+    script: () => buildScript(cur(), ctx.curriculum.sounds),
     again: () => { again(); },
     cleanup: () => { T.clear(); stopWatching(); },
   };

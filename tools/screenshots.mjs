@@ -80,15 +80,15 @@ await page.goto(url + '#/lesson/2/task/4'); await page.waitForSelector('.glyph-l
   await page.touchscreen.tap(m.x + m.width / 2, m.y + m.height / 2); await page.waitForSelector('.slide-band'); await page.waitForTimeout(900);
   await slide('19-saying-words-slide.png', 0.5);
 }
-// The parent script as a compact bar and as an open sheet; the screens that clipped on Geb's phone have room now.
+// The parent script in its strip, and the correction; the screens that clipped on Geb's phone have room now.
 await page.goto(url + '#/lesson/1/task/3'); await page.waitForSelector('.sounds-stage'); await page.waitForTimeout(1200);
 {
   const pf = await page.locator('.sounds-stage .pic-frame').boundingBox();
   await page.touchscreen.tap(pf.x + pf.width / 2, pf.y + pf.height / 2); await page.waitForSelector('.slide-band'); await page.waitForTimeout(700);
   await save(page, '20-script-compact.png');
-  await page.click('.script-toggle'); await page.waitForTimeout(500);
+  await page.click('.strip-btn'); await page.waitForTimeout(500);
   await save(page, '21-script-open.png');
-  await page.click('.sheet-close'); await page.waitForTimeout(400);
+  await page.click('.strip-btn'); await page.waitForTimeout(400);
   await page.goto(url + '#/lesson/2/task/3'); await page.waitForSelector('.merged-tile'); await page.waitForTimeout(1000);
   const m = await page.locator('.merged-tile').boundingBox();
   await page.touchscreen.tap(m.x + m.width / 2, m.y + m.height / 2); await page.waitForSelector('.slide-band'); await page.waitForTimeout(900);
@@ -131,7 +131,7 @@ await lp.addInitScript(`if (!sessionStorage.getItem('seeded')) { sessionStorage.
 await lp.goto(url + '#/lesson/2'); await lp.waitForTimeout(1200); await save(lp, '07-lesson-overview-landscape.png');
 await lp.goto(url + '#/lesson/2/task/1'); await lp.waitForTimeout(2200); await save(lp, '08-new-letter-landscape.png');
 await lp.goto(url + '#/lesson/1/task/3'); await lp.waitForSelector('.sounds-stage'); await lp.waitForTimeout(1200);
-{ const pf = await lp.locator('.sounds-stage .pic-frame').boundingBox(); await lp.touchscreen.tap(pf.x + pf.width / 2, pf.y + pf.height / 2); await lp.waitForSelector('.slide-band'); await lp.waitForTimeout(600); await lp.click('.script-toggle'); await lp.waitForTimeout(500); await save(lp, '23-script-open-landscape.png'); }
+{ const pf = await lp.locator('.sounds-stage .pic-frame').boundingBox(); await lp.touchscreen.tap(pf.x + pf.width / 2, pf.y + pf.height / 2); await lp.waitForSelector('.slide-band'); await lp.waitForTimeout(600); await lp.click('.strip-btn'); await lp.waitForTimeout(500); await save(lp, '23-script-open-landscape.png'); }
 await lp.goto(url + '#/lesson/1/task/5'); await lp.waitForSelector('.sky-letter'); await lp.waitForTimeout(1200);
 for (let i = 0; i < 2; i++) { await lp.evaluate(() => document.querySelector('.sky-letter[data-target="1"]:not(.popped)').click()); await lp.waitForTimeout(i ? 350 : 1600); }
 await save(lp, '12-letter-hunt-landscape.png');

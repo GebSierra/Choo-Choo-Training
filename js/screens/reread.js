@@ -1,9 +1,9 @@
+import { rereadScript } from '../coach.js';
 import { h, animate, reduced, icon } from '../dom.js';
 import { engineSvg, wagonSvg, stationSvg, huntBackdrop, puffEl, FUNNEL_TOP } from '../art/train2d.js';
 import { pipSvg } from '../art/pip.js';
 import { sparkle } from '../components/sparkle.js';
 import { K, timers, watchSize } from '../components/game-kit.js';
-import { fit } from '../lessons.js';
 import { sfx } from '../sfx.js';
 
 // Read It Again (checkpoint kind "reread", id r1): a repeated-reading station (docs/CURRICULUM.md, Therrien 2004).
@@ -118,12 +118,7 @@ export function rereadBuild({ checkpoint, speech, refresh, setProgress, setDone 
   return {
     el, flush: true,
     parts: () => [{ tts: phase === 'listen' ? 'Listen to your grown-up read the story.' : phase === 'done' ? 'You read it!' : 'Now you read it.' }],
-    script: () => (phase === 'listen'
-      ? "Read the whole story to your child once, slowly, pointing to each word as you say it. Your child only listens. Then tap 'Your child reads'."
-      : phase === 'done'
-        ? "Well done. Reading the same story again makes it smoother. Tap Again for one more read, or Finish."
-        : `Your child reads one sentence at a time: '${story[read]}' Let your child try first. If your child gets stuck, sound the word out together. Still stuck? Read the sentence yourself, then have your child read it after you. After each sentence your child reads, tap Read it!`),
-    gist: () => (phase === 'listen' ? fit('Read once, point to words.') : phase === 'done' ? fit('Well done. Again or Finish.') : fit('Tap Read it! for each line.')),
+    script: () => rereadScript(phase),
     again: () => { again(); speech.say([{ tts: 'Now you read it.' }]); },
     cleanup: () => { disposed = true; T.clear(); stopWatching(); },
   };

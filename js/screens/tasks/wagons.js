@@ -1,3 +1,4 @@
+import { findScript } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { engineSvg, wagonSvg, huntBackdrop, puffEl, FUNNEL_TOP } from '../../art/train2d.js';
 import { pipSvg } from '../../art/pip.js';
@@ -6,7 +7,6 @@ import { sayPrompt, saySound } from '../../components/say-sound.js';
 import { sparkle } from '../../components/sparkle.js';
 import { K, timers, watchSize, findCard, starRow, idleHints, pulseCard, shake } from '../../components/game-kit.js';
 import { roundsFor, otherLetters, parade } from '../../games-data.js';
-import { soundPhrase, fit } from '../../lessons.js';
 import { sfx } from '../../sfx.js';
 import { starSvg } from '../../art.js';
 import { soundOfLetter, spellingsOf } from '../../order.js';
@@ -266,8 +266,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => parts,
-    gist: () => fit(`Tap every ${soundPhrase(sound)}.`, 'Tap every one.'),
-    script: () => (sound.pattern ? `Say: 'Tap every wagon that has ${soundPhrase(sound)}.' Your child says it back, then taps the wagons with that card. If there is no recording, say what is shown at the top.` : sound.part ? `Say: 'Tap every wagon that has ${soundPhrase(sound)}.' Your child says it back, then taps the wagons with that car. If there is no recording, say what is shown at the top.` : `Say: 'Tap every wagon that says ${soundPhrase(sound)}.' Your child says the sound back, then taps. Each tap plays the sound. If it does not, say the sound shown at the top.`),
+    script: () => findScript('wagons', sound),
     again: () => { again(); speech.say(parts); },
     cleanup: () => { T.clear(); stop(); document.removeEventListener('visibilitychange', onVisible); hints.stop(); stopWatching(); endAnims.forEach((a) => a.cancel()); coupled.forEach((c) => settle(c, false)); },
   };

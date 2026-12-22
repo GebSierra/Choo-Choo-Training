@@ -1,3 +1,4 @@
+import { buildScript } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { huntBackdrop } from '../../art/train2d.js';
 import { letterFace } from '../../components/letter-face.js';
@@ -6,7 +7,6 @@ import { sayPrompt } from '../../components/say-sound.js';
 import { sparkle } from '../../components/sparkle.js';
 import { K, timers, watchSize, starRow, shake, shuffle } from '../../components/game-kit.js';
 import { accentOf } from '../../theme.js';
-import { fit } from '../../lessons.js';
 import { sfx } from '../../sfx.js';
 import { letterUnits } from '../../order.js';
 
@@ -101,8 +101,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => parts,
-    gist: () => { const w = cur(); return fit(`Add a car: ${w.from} to ${w.to}.`, `${w.from} + car = ${w.to}`, `Make ${w.to}.`); },
-    script: () => 'Say the base word, then ask your child to couple a car on to make the new word. For example: jump ... jumping. Your child taps the car that fits in the gap: an ending car such as -ing, or a short word such as set in sun and set. The recording of the new word plays only when the speaker is tapped. If they are stuck, say the new word slowly together: the base word first, then the ending.',
+    script: () => buildScript(cur(), ctx.curriculum.sounds),
     again: () => { again(); },
     cleanup: () => { T.clear(); stopWatching(); },
   };

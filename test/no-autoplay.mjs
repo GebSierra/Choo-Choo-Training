@@ -27,7 +27,7 @@ for (const k of CUR.checkpoints.filter((c) => c.kind === 'review' || c.kind === 
 const sounds = () => page.evaluate(() => window.__events.filter((e) => e.type === 'clip' || e.type === 'tts').map((e) => `${e.type}:${e.src || e.text}`));
 const clear = () => page.evaluate(() => { window.__events.length = 0; });
 // the screen's own buttons that move on without asking for sound (never the speaker buttons)
-const PRESS = ['.btn.again', 'button:has-text("Next word")'];
+const PRESS = ['.btn.again', '.task-screen:has(.sounds-task) .btn.next'];
 
 for (const [r, name] of routes) {
   await clear();

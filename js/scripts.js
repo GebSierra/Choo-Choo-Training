@@ -28,7 +28,8 @@ export const soundText = (ch, sounds, word) => {
 // A doubled letter (miss, buzz) is one sound, not two: "mmmiiisss", never "mmmiiissssss".
 // World 5: a blend pair is said as one glide (pl-aaannnt-), from the lesson's own table; without that table its letters are said one by one.
 const blendOf = (units, i, sounds, level) => { const pair = units[i] + (units[i + 1] || ''); return pair.length === 2 && units[i].length === 1 && units[i + 1].length === 1 && blendAtUnits([units[i], units[i + 1]], level).length && sounds && sounds[soundOfLetter(pair)] && sounds[soundOfLetter(pair)].blend ? pair : null; };
-export const slowSounds = (word, sounds, level = ALL) => {
+// sep: put between the sounds; '' joins them (mmmaaat-), ', ' lists them one by one for a correction (mmm, aaa, t-).
+export const slowSounds = (word, sounds, level = ALL, sep = '') => {
   const units = letterUnits(word, level), out = [];
   // World 7: a word whose long-vowel pattern is taught says its vowel's name (aaay) and its silent e says nothing: cape is k-aaay-p-, hope h-oooh-p-, cube k-yooo-b-.
   const pat = patternSpans(word, level);
@@ -41,12 +42,19 @@ export const slowSounds = (word, sounds, level = ALL) => {
     const pair = blendOf(units, i, sounds, level);
     if (pair) { out.push(soundText(pair, sounds, word)); i++; } else if (units[i] !== units[i - 1]) out.push(soundText(units[i], sounds, word));
   }
-  return out.join('');
+  return out.join(sep);
 };
 // How the grown-up writes the long vowel of a pattern word: the vowel's name, stretched (aaay). The long u says yoo (cube) or oo (tube, flute): the say group of the word tells which.
 export const longText = (word, pat) => (pat.key === 'u_e' ? LONG_SAY[pat.say === 'oooo' ? 'u-oo' : 'u-yoo'] : pat.key === 'open' && pat.say === 'iiiy' ? LONG_SAY.i : LONG_SAY[word[pat.vowel]] || pat.say);
 // A picture word: only its first sound is brought out, held ("sssun") or short ("t-iger"); the rest stays as it is.
 export const firstSoundOut = (word, sounds, level = ALL) => { const units = letterUnits(word, level), pair = blendOf(units, 0, sounds, level); if (pair) return soundText(pair, sounds, word) + word.slice(2); const u = units[0], n = u === 'q' ? 2 : u.length; return soundText(u, sounds, word) + word.slice(n); };
+
+// The long vowels as a grown-up reads them on sight. The data keeps the older notation (aaay, iiiy, oooh, yooo, oooo, eeee), which the sound
+// tables and tests are built on; everything a grown-up reads goes through here: k-aaayp- is shown as k-ay-p-.
+const PLAIN_VOWEL = { aaay: 'ay', iiiy: 'eye', oooh: 'oh', yooo: 'yoo', oooo: 'oo', eeee: 'ee' };
+// The blends with a hard c are written with its sound (kl-, kr-), and the held l of sl is held like every other l.
+// Short e and short o are shown as ehh (egg) and ahh (octopus): "eee" reads as see, and "kooot" as coot.
+export const plainVowels = (text) => text.replace(/(^|[^a-z])c([lr])-/g, '$1k$2-').replace(/sssl-/g, 'ssslll').replace(/([a-z]{3})ng-/g, '$1-nng').replace(/(^|[^a-z])ng-/g, '$1nng').replace(/([a-z]?)(aaay|iiiy|oooh|yooo|oooo|eeee)(?=([a-z]?))/g, (_, before, v, after) => `${before}${before ? '-' : ''}${PLAIN_VOWEL[v]}${after ? '-' : ''}`).replace(/(^|[^e])eee(?!e)/g, '$1ehh').replace(/(^|[^oy])ooo(?![oh])/g, '$1ahh');
 
 // A sound token is only stretched runs (mmm) and short sounds with a dash (t-): "t-aaag-". It is shown, never spoken by text to speech.
 const PIECE = /([a-z])\1{2,}|(?:kw|ks|ch|th|ng|nk|iz|id|ing|[bcdfgpt][lr]|[a-z])-/g; // [bcdfgpt][lr]: a short-sound blend (bl- cl- fl- pl- gl- br- tr- cr- dr- fr- gr-) is shown, never spoken; iz- id- ing-: the World 6 endings (-es, -ed after t or d, -ing), shown, never spoken; a run of four or more (eeee, oooo) is the World 7 long-vowel notation, shown, never spoken

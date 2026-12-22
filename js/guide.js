@@ -22,10 +22,11 @@ export const WELCOME = [
 
 // One short reminder in the first two lessons, where the habit is formed: lesson number and task type.
 export const TIPS = {
-  '1:newLetter': 'Say the sound mmm, not “em”. We read by sounding words out, so the letter name is not needed.',
-  '1:writing': 'Lowercase first. Most of what your child reads is lowercase. Capital letters can wait.',
-  '2:newLetter': 'Say the sound aaa (as in apple), not “ay”. Then ma is “maaa”, not “em-ay”.',
-  '2:sounds': 'Say ma as “maaa”, with no gap between the sounds. Letter names would make “em-ay”, which is not a word.',
+  '1:newLetter': '“My turn” is you. “Your turn” is your child. Say the words in bold, and say the sound mmm, not “em”.',
+  '1:writing': 'Lowercase first. Capital letters can wait.',
+  '2:newLetter': 'Say the sound aaa (as in apple), not “ay”.',
+  '2:sounds': 'Say ma as “maaa”, with no gap between the sounds.',
 };
-TIPS['3:heart'] = 'A heart word is a word we learn by heart, because a part of it does not follow the sounds yet. Most of the word still sounds out. The little heart marks only the tricky part.';
+TIPS['5:newLetter'] = 'A dash means short and quick. Say t-, never “tuh”.';
+TIPS['3:heart'] = 'A heart word is learned by heart, because a part of it does not follow the sounds yet. The heart marks that part.';
 export const tipFor = (lessonNumber, type) => TIPS[`${lessonNumber}:${type}`] || null;

@@ -1,3 +1,4 @@
+import { buildScript } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { huntBackdrop } from '../../art/train2d.js';
 import { letterFace, tintLetter } from '../../components/letter-face.js';
@@ -102,8 +103,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => parts,
-    gist: () => { const w = word(); return `Add a car: ${w.from} to ${w.to}.`; },
-    script: () => "Say the first word, then ask your child to add a car to make the new word. For example: top ... stop. Your child taps the letter car that fits in the gap. The recording of the new word plays only when the speaker is tapped. If they are stuck, say the new word slowly together, holding the first sound.",
+    script: () => buildScript(word(), ctx.curriculum.sounds),
     again: () => { again(); },
     cleanup: () => { T.clear(); stopWatching(); },
   };

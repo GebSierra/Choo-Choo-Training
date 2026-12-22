@@ -71,10 +71,10 @@ export async function practiceWorldChecks({ browser, url, ok }) {
         const r = document.querySelector('.task-screen'), q = (s) => document.querySelector(s), rect = (s) => { const b = q(s).getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom }; };
         const eng = q('.tk-engine').getBoundingClientRect(), cells = [...document.querySelectorAll('.tk')].map((c) => c.getBoundingClientRect());
         const small = [...document.querySelectorAll('.task-foot button, .task-stage > .speak-btn, .task-head button')].filter((b) => b.offsetParent && !b.closest('[hidden]')).map((b) => { const x = b.getBoundingClientRect(); return Math.min(x.width, x.height); }).filter((v) => v < 47.5);
-        const h1 = getComputedStyle(q('.task-head h1')), toggle = q('.script-toggle');
+        const h1 = getComputedStyle(q('.task-head h1')), toggle = q('.script-strip');
         return { cls: r.className, world: r.dataset.world, wagons: document.querySelectorAll('.tk.past').length, cells: cells.length, engineAt: q('.tk-engine').style.getPropertyValue('--at'), engineCell: cells.findIndex((c) => eng.x + eng.width / 2 >= c.x && eng.x + eng.width / 2 < c.right), now: q('.dots').getAttribute('aria-valuenow'), dots: document.querySelectorAll('.dot, .dot-pill').length,
           land: !!q('.pw-land'), sky: !!q('.pw-sky'), bg: getComputedStyle(r).backgroundImage.includes('linear-gradient'), plaque: { bg: h1.backgroundColor, color: h1.color, border: h1.borderTopWidth },
-          again: rect('.btn.again'), next: rect('.btn.next'), nextBg: getComputedStyle(q('.btn.next')).backgroundImage, script: { bg: getComputedStyle(toggle).backgroundColor, color: getComputedStyle(toggle).color, tag: getComputedStyle(q('.script-tag')).color }, stage: rect('.task-stage'), foot: rect('.task-foot'), card: getComputedStyle(q('.task-stage')).borderTopLeftRadius,
+          again: rect('.btn.again'), next: rect('.btn.next'), nextBg: getComputedStyle(q('.btn.next')).backgroundImage, script: { bg: getComputedStyle(toggle).backgroundColor, color: getComputedStyle(toggle).color, tag: getComputedStyle(q('.coach-label, .coach-row')).color }, stage: rect('.task-stage'), foot: rect('.task-foot'), card: getComputedStyle(q('.task-stage')).borderTopLeftRadius,
           sw: document.documentElement.scrollWidth - innerWidth, small, vh: innerHeight, vw: innerWidth };
       });
       ok(o.cls.includes('practice-world') && o.world === w, `${tag} ${type}: the root has .practice-world and data-world="${w}" (${o.cls}, ${o.world})`);
@@ -98,12 +98,10 @@ export async function practiceWorldChecks({ browser, url, ok }) {
     const tag = vp.name, t = tasks4.find((x) => x.type === 'mouth'), pos = tasks4.indexOf(t);
     const { ctx, page, errors } = await open(vp, `#/lesson/4/task/${t.index}`, {}, undefined, 3);
     await page.waitForSelector('.task-stage'); await page.waitForTimeout(900);
-    await page.locator('.script-toggle').click(); await page.waitForTimeout(400);
-    ok((await page.locator('.script-toggle').getAttribute('aria-expanded')) === 'true' && (await page.locator('.script-sheet').isVisible()), `${tag}: tapping the conductor's note opens it`);
-    const sheet = await page.evaluate(() => { const s = document.querySelector('.script-sheet'); return { bg: getComputedStyle(s).backgroundColor, color: getComputedStyle(s.querySelector('.script-text')).color, speak: !!s.querySelector('.speak-btn') }; });
-    ok(contrast(sheet.color, sheet.bg) >= 7 && sheet.speak, `${tag}: the open note is readable (${contrast(sheet.color, sheet.bg).toFixed(1)}:1) and keeps its speaker`);
-    await page.locator('.sheet-close').click(); await page.waitForTimeout(450);
-    ok(await page.locator('.script-sheet').isHidden(), `${tag}: the note closes again`);
+    await page.locator('.strip-btn').click();
+    const note = await page.evaluate(() => { const s = document.querySelector('.script-strip'); return { bg: getComputedStyle(s).backgroundColor, color: getComputedStyle(s.querySelector('.script-text')).color, text: s.innerText }; });
+    ok(contrast(note.color, note.bg) >= 7 && /If missed/.test(note.text), `${tag}: the conductor's note shows the correction, readable (${contrast(note.color, note.bg).toFixed(1)}:1)`);
+    await page.locator('.strip-btn').click();
     const inf = await page.evaluate(() => document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations === Infinity && a.playState === 'running').length);
     ok(inf === 0, `${tag}: no looping animation on the practice screen (${inf})`);
     const again = await page.evaluate(() => { const b = document.querySelector('.btn.again'); b.click(); return true; });

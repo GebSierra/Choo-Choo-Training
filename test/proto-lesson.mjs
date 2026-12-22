@@ -429,16 +429,14 @@ async function walk(browser, url, ok, mode) {
   await ctx.close();
 }
 
-// The first time a step is opened on a device, the "Say this" sheet opens by itself with the grown-up tip (CURRICULUM.md section 13).
+// The first time a step is opened on a device, the strip shows the grown-up tip first (CURRICULUM.md section 13).
 async function sheet({ browser, url, ok }) {
   shotsOn = true;
   for (const [i, id] of [[4, 'read'], [5, 'build']]) {
     const { ctx, page, errors } = await open(browser, url, PHONE, { step: i, unseen: true });
     await page.waitForTimeout(1800);
-    const t = (await text(page, '.script-sheet')) || '';
-    ok(!(await page.evaluate(() => document.querySelector('.script-sheet').hidden)), `${id}: the script sheet opens by itself the first time`);
-    ok(t.includes('Grown-up tip:') && t.includes(DATA.steps[i].tip), `${id}: it carries the step's tip, verbatim`);
-    ok(/[a-z]{3}/.test(t.split('Grown-up tip')[0]) && t.startsWith('Say this'), `${id}: and the grown-up's words`);
+    const t = (await text(page, '.script-strip')) || '';
+    ok(t.startsWith('Tip') && t.includes(DATA.steps[i].tip), `${id}: the strip shows the step's tip first, verbatim (${t})`);
     if (i === 4) await shotOf(page, '09-script-sheet-open');
     ok(errors.length === 0, `${id} sheet: errors ${errors.join(' | ')}`);
     await ctx.close();

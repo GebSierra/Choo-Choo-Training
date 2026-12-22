@@ -157,3 +157,8 @@ with the date.
 - Record the World 7 words (the grown-up taps the speaker to hear a recording of the word; there are none yet for the new pattern words, for the 4 new heart words bye, have, give and live, or for the Magic e Car new words). The long-vowel notation (aaay iiiy oooh yooo oooo eeee) is shown to the grown-up and never spoken by the phone, so no sound recording is needed for the patterns.
 - Check the wording of the new cards: "A pattern, not a new sound. The silent e makes the vowel say its name." and the notation aaay iiiy oooh yooo oooo eeee shown to the grown-up. Decide whether a run of four or more letters (eeee, oooo) is clear enough next to the short sounds (eee, ooo).
 - Decide about the heart words: the curriculum puts bye, have, give and live all in units 6.1 and 6.5; the app teaches no more than two heart words a lesson, so bye is in lesson 51, have in 56, give and live in 57.
+
+## Grown-up lines (1.9.51, 2026-12-22)
+- Check the new spelling of long vowels for grown-ups: ay, ee, eye, oh, yoo, oo (it was aaay, eeee, iiiy, oooh, yooo, oooo). It answers the World 7 question above about eeee and oooo. Only what is shown changed; the data is the same.
+- Read the new Watch My Mouth and tracing lines. They replace wording you wrote (before and after: docs/DIRECT-INSTRUCTION.md).
+- New heart words now start with "My turn" instead of "Your child had a go". A new heart word cannot be sounded out, so a guess first only practices a mistake.

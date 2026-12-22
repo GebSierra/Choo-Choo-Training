@@ -5,8 +5,18 @@ import { h } from '../dom.js';
 
 const SKIN = '#E7B48C', SKIN_SHADE = '#D79F77', HAIR = '#4B342E', EYE = '#2A1E1A', LIP = '#B5575A', TOP = '#14A3A8', TOP_SHADE = '#0F8A8F';
 
-export function grownupSvg() {
-  return h('svg', { class: 'grownup-art', viewBox: '0 0 240 230', role: 'img', 'aria-label': 'A friendly grown-up facing the child, with one finger at the side of their mouth' },
+// The mouth matches the sound where the difference is easy to see: lips together, wide open or round. Every other sound keeps the gentle smile.
+const MOUTHS = { closed: ['m', 'b', 'p'], open: ['a', 'o', 'u', 'h'], round: ['w', 'q', 'wh', 'sh', 'ch', 'j', 'r'] };
+const shapeOf = (key) => Object.keys(MOUTHS).find((k) => MOUTHS[k].includes(key)) || 'smile';
+const mouth = (key) => ({
+  closed: () => [h('path', { d: 'M103 137 Q120 143 137 137', fill: 'none', stroke: LIP, 'stroke-width': 6, 'stroke-linecap': 'round' })],
+  open: () => [h('ellipse', { cx: 120, cy: 139, rx: 17, ry: 13, fill: '#7A2E35', stroke: LIP, 'stroke-width': 5 }), h('path', { d: 'M109 131.5 Q120 128.5 131 131.5', fill: 'none', stroke: '#fff', 'stroke-width': 3.4, 'stroke-linecap': 'round' })],
+  round: () => [h('ellipse', { cx: 120, cy: 138, rx: 9, ry: 9, fill: '#7A2E35', stroke: LIP, 'stroke-width': 6 })],
+  smile: () => [h('path', { d: 'M100 134 Q120 154 140 134 Q120 140 100 134 Z', fill: LIP, stroke: LIP, 'stroke-width': 3, 'stroke-linejoin': 'round' }), h('path', { d: 'M106 137 Q120 143 134 137', fill: 'none', stroke: '#fff', 'stroke-width': 3.4, 'stroke-linecap': 'round' })],
+})[shapeOf(key)]();
+
+export function grownupSvg(key = '') {
+  return h('svg', { class: 'grownup-art', dataset: { mouth: shapeOf(key) }, viewBox: '0 0 240 230', role: 'img', 'aria-label': 'A friendly grown-up facing the child, with one finger at the side of their mouth' },
     // shoulders and neck
     h('path', { d: 'M18 230 C20 186 58 168 96 162 L144 162 C182 168 220 186 222 230 Z', fill: TOP }),
     h('path', { d: 'M96 162 Q120 182 144 162 L144 168 Q120 190 96 168 Z', fill: TOP_SHADE }),
@@ -27,9 +37,7 @@ export function grownupSvg() {
     // nose, cheeks
     h('path', { d: 'M118 104 Q113 116 119 119 Q124 120 126 117', fill: 'none', stroke: SKIN_SHADE, 'stroke-width': 3.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
     h('ellipse', { cx: 82, cy: 116, rx: 11, ry: 7, fill: '#F28B82', opacity: 0.4 }), h('ellipse', { cx: 158, cy: 116, rx: 11, ry: 7, fill: '#F28B82', opacity: 0.4 }),
-    // a gentle open smile: this is the mouth the child watches
-    h('path', { d: 'M100 134 Q120 154 140 134 Q120 140 100 134 Z', fill: LIP, stroke: LIP, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
-    h('path', { d: 'M106 137 Q120 143 134 137', fill: 'none', stroke: '#fff', 'stroke-width': 3.4, 'stroke-linecap': 'round' }),
+    ...mouth(key), // the mouth the child watches
     // a soft ring at the corner of the mouth, so the eye goes there
     h('circle', { class: 'gu-ping', cx: 149, cy: 134, r: 11, fill: 'none', stroke: '#F0556A', 'stroke-width': 3 }),
     // the hand: a fist on the cheek side with one finger touching the side of the mouth

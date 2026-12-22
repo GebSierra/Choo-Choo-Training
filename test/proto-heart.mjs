@@ -33,8 +33,7 @@ export async function run() {
   ok((await page.locator('.task-head .dots').getAttribute('aria-label')) === 'Step 1 of 2', 'the progress dots count the two sub-steps');
   const ds = (k) => page.evaluate((key) => document.querySelector('.proto.heart').dataset[key], k);
   ok((await ds('phase')) === 'meet' && (await ds('word')) === 'the' && (await page.locator('.hw-tile.heart-part').count()) === 1, 'it is the real step for "the": th regular, e the heart part');
-  await tapEl(page, page.locator('.hw-tried'));
-  ok((await page.locator('.judge-bar:not([hidden])').count()) === 1, 'after the child has had a go, the judge bar shows');
+  ok((await page.locator('.judge-bar:not([hidden])').count()) === 1, 'Got it is there from the start: the grown-up shows the word, then the child says it');
   await page.waitForFunction(() => { const x = document.querySelector('.btn.next'); return x && !x.disabled; }, null, { timeout: 4000 });
   await tapEl(page, page.locator('.btn.next'));
   ok((await ds('phase')) === 'find' && (await page.locator('.hw-card').count()) === 3, 'Next walks to the find-it round');

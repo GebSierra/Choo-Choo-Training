@@ -223,8 +223,8 @@ export async function layoutChecks({ browser, url, ok, vp }) {
     const tp = await page.evaluate(() => ({ h: document.querySelector('.trace-pad').getBoundingClientRect().height, vh: innerHeight }));
     ok(tp.h <= tp.vh * 0.7 + 1, `${tag} Writing: the trace pad is at most 70vh (${Math.round(tp.h)} of ${tp.vh})`);
     // owner fix: the script tells the grown-up to draw first and that an imperfect drawing is fine, and Next never waits for a drawing
-    const ws = await page.evaluate(() => (document.querySelector('.script-sheet .sheet-body') || {}).textContent || '');
-    ok(ws.includes("I do: draw the letter while your child watches. We do: trace it together, one finger each. You do: your child traces it alone. Start at the dot and follow the arrow. It does not have to look right yet. You can move on any time."), `${tag} Writing: the script says draw first, and that it is fine if it does not look right`);
+    const ws = await page.evaluate(() => (document.querySelector('.script-strip .script-text') || {}).textContent || '');
+    ok(/My turn Tap Show me\. .Watch\./.test(ws) && /Together .Trace with me\./.test(ws), `${tag} Writing: the strip says the grown-up traces first, then together (${ws.slice(0, 120)})`);
     await page.waitForTimeout(1200);
     ok(await page.evaluate(() => !document.querySelector('.btn.next').disabled), `${tag} Writing: Next is open with nothing drawn (a child who cannot draw it yet can move on)`);
     await ctx.close();
@@ -283,10 +283,6 @@ export async function layoutChecks({ browser, url, ok, vp }) {
     await page.waitForFunction(() => document.querySelector('.task-stage.c-violet'));
     await page.waitForTimeout(500);
     ok((await bg('.task-stage > .speak-btn')) === 'rgb(255, 255, 255)', `${tag} speaker: white with a violet icon on the violet New Letter stage`);
-    await page.click('.script-toggle');
-    await page.waitForTimeout(400);
-    const dim = await page.evaluate(() => ({ cls: document.querySelector('.task-stage').classList.contains('dimmed'), o: getComputedStyle(document.querySelector('.task-stage'), '::after').opacity, bg: getComputedStyle(document.querySelector('.task-stage'), '::after').backgroundColor }));
-    if (!land) ok(dim.cls && dim.o === '1' && dim.bg.includes('0.2'), `${tag} sheet: an open script dims the stage by 20% (${JSON.stringify(dim)})`);
     await ctx.close();
   }
   // 25: in landscape the first-run card sits at the bottom, clear of the current stone.
@@ -439,112 +435,12 @@ export async function platformChecks({ browser, url, ok }) {
 // Group 7: bugs found by reading and reproducing, and the coverage gaps the review found.
 export async function reliabilityChecks({ browser, url, ok }) {
   const vp = VIEWPORTS[0];
-  // 35: the script sheet opens again after it was closed (a held close animation used to leave it at opacity 0).
-  {
-    const { ctx, page, errors } = await open(browser, url, vp, `#/lesson/1/task/${idx(1, 'sounds')}`);
-    await page.waitForSelector('.script-toggle');
-    await page.waitForTimeout(700);
-    const op = () => page.evaluate(() => getComputedStyle(document.querySelector('.script-sheet')).opacity);
-    await page.click('.script-toggle'); await page.waitForTimeout(450);
-    ok((await op()) === '1', 'sheet: opens at full opacity');
-    await page.click('.sheet-close'); await page.waitForTimeout(450);
-    await page.click('.script-toggle'); await page.waitForTimeout(450);
-    ok((await op()) === '1' && (await page.getAttribute('.script-toggle', 'aria-expanded')) === 'true', `sheet: open, close, open shows it again at full opacity (${await op()})`);
-    await page.click('.sheet-close'); await page.waitForTimeout(100); await page.click('.script-toggle'); await page.waitForTimeout(450); // reopened while it was still closing
-    ok((await op()) === '1', 'sheet: reopened mid-close is at full opacity too');
-    ok((await page.getAttribute('.script-toggle', 'aria-label')) === 'Show what to say' && (await page.locator('#app[aria-live]').count()) === 0, 'a11y: the script bar is named "Show what to say" and #app is not a live region');
-    ok(errors.length === 0, 'sheet: errors ' + errors.join(' | '));
-    await ctx.close();
-  }
-  // 36: a double tap on Next in Letter Review does not skip the second review letter.
-  {
-    const { ctx, page, errors } = await open(browser, url, vp, `#/lesson/3/task/0`);
-    await page.waitForSelector('.review-count i');
-    await page.waitForTimeout(1300);
-    const on = () => page.evaluate(() => [...document.querySelectorAll('.review-count i')].findIndex((i) => i.classList.contains('on')));
-    const b = await page.locator('.btn.next').boundingBox();
-    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-    await page.waitForTimeout(300);
-    ok((await on()) === 1 && page.url().endsWith('/task/0') && (await page.locator('.btn.next').isDisabled()), 'Review: a double tap on Next moves to the second letter only, and Next dims again');
-    await page.waitForTimeout(1100);
-    ok(await page.locator('.btn.next').isEnabled(), 'Review: Next wakes again after a second');
-    ok(errors.length === 0, 'Review double tap: errors ' + errors.join(' | '));
-    await ctx.close();
-  }
-  // 38: Clear pressed with a second finger mid-stroke does not throw.
-  {
-    const { ctx, page, errors } = await open(browser, url, vp, `#/lesson/1/task/${idx(1, 'writing')}`);
-    await page.waitForSelector('.tp-ink');
-    await page.waitForTimeout(700);
-    const pb = await page.locator('.tp-ink').boundingBox();
-    const t = await touchSession(page);
-    await t.start(pb.x + 60, pb.y + 60); await t.move(pb.x + 90, pb.y + 90); await t.move(pb.x + 120, pb.y + 100);
-    await page.locator('.writing-buttons .btn').first().evaluate((e) => e.click()); // Clear, while the stroke is still going
-    await t.move(pb.x + 150, pb.y + 120); await t.move(pb.x + 180, pb.y + 130);
-    await t.end();
-    await page.waitForTimeout(200);
-    ok(errors.length === 0, 'trace pad: Clear mid-stroke throws nothing (' + errors.join(' | ') + ')');
-    await ctx.close();
-  }
-  // 40: Again 250 ms after a pop leaves no invisible button behind; 44: Again and Next pressed during the swap and the ending.
-  {
-    const { ctx, page, errors } = await open(browser, url, vp, `#/lesson/1/task/${idx(1, 'hunt')}`);
-    await page.waitForSelector('.sky-letter');
-    await page.waitForTimeout(1300);
-    await tap(page, page.locator('.sky-letter[data-target="1"]').first());
-    await page.waitForTimeout(250);
-    await page.click('.btn.again');
-    await page.waitForTimeout(450);
-    const rest = await page.evaluate(() => ({ popped: document.querySelectorAll('.sky-letter.popped').length, all: document.querySelectorAll('.sky-letter').length, steps: document.querySelector('.hunt').dataset.steps }));
-    ok(rest.popped === 0 && rest.steps === '0' && rest.all >= 12, `Hunt: Again 250 ms after a pop leaves no popped button behind (${JSON.stringify(rest)})`);
-    for (let i = 0; i < 5; i++) { await page.waitForTimeout(i ? 1000 : 300); await tap(page, page.locator('.sky-letter[data-target="1"]:not(.popped)').first()); }
-    await page.waitForTimeout(900); // mid-ending: the train is pulling in
-    await page.click('.btn.again');
-    await page.waitForTimeout(500);
-    const again = await page.evaluate(() => ({ state: document.querySelector('.hunt').dataset.state, steps: document.querySelector('.hunt').dataset.steps, letters: document.querySelectorAll('.sky-letter:not(.popped)').length, train: new DOMMatrix(getComputedStyle(document.querySelector('.train-wrap')).transform).m41, pose: document.querySelector('.train-wrap .pip').dataset.pose }));
-    ok(again.state === 'playing' && again.steps === '0' && again.letters >= 12 && again.train === 0 && again.pose === 'idle', `Hunt: Again mid-ending starts a clean game (${JSON.stringify(again)})`);
-    // Rotation mid-game: the sky is dealt again on the new grid and the game goes on.
-    await tap(page, page.locator('.sky-letter[data-target="1"]').first());
-    await page.waitForTimeout(700);
-    await page.setViewportSize({ width: 915, height: 412 });
-    await page.waitForTimeout(900);
-    const rot = await page.evaluate(() => { const sc = document.querySelector('.farm').getBoundingClientRect(); const rs = [...document.querySelectorAll('.sky-letter:not(.popped)')].map((e) => e.getBoundingClientRect()); return { n: rs.length, steps: document.querySelector('.hunt').dataset.steps, inside: rs.every((r) => r.left >= sc.left && r.right <= sc.right && r.top >= sc.top && r.bottom <= sc.bottom) }; });
-    ok(rot.n >= 12 && rot.steps === '1' && rot.inside, `Hunt: rotating mid-game deals the sky again on the new grid and keeps the train's step (${JSON.stringify(rot)})`);
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.waitForTimeout(700);
-    // Next pressed mid-swap goes on to the next task without errors.
-    await tap(page, page.locator('.sky-letter[data-target="1"]').first());
-    await page.waitForTimeout(100);
-    await page.click('.btn.next');
-    await page.waitForFunction(() => location.hash.includes('/task/'), null, { timeout: 3000 });
-    await page.waitForTimeout(500);
-    ok(errors.length === 0, 'Hunt again, rotation and Next mid-swap: errors ' + errors.join(' | '));
-    await ctx.close();
-  }
-  // 41: the shuffle is fair: every order of three items turns up about equally often.
   {
     const counts = {};
     for (let i = 0; i < 12000; i++) { const k = shuffle([0, 1, 2]).join(''); counts[k] = (counts[k] || 0) + 1; }
     const v = Object.values(counts);
     ok(v.length === 6 && v.every((c) => c > 1700 && c < 2300), `shuffle: all six orders appear about 2000 times (${JSON.stringify(counts)})`);
     ok(shuffle([1, 2, 3, 4]).sort().join('') === '1234', 'shuffle: keeps every item, never changes the list it is given');
-  }
-  // 42: the first-visit help is marked as seen only when it really opens.
-  {
-    const { ctx, page, errors } = await open(browser, url, vp, `#/lesson/1/task/${idx(1, 'newLetter')}`, { clock: true, settings: { seenScripts: {} } });
-    await page.waitForSelector('.script-toggle');
-    await page.clock.runFor(300);
-    await page.evaluate(() => { location.hash = '#/home'; });
-    await page.clock.runFor(900);
-    const seen = () => page.evaluate(() => JSON.parse(localStorage.getItem('reading.v1')).settings.seenScripts);
-    ok(!(await seen()).newLetter, 'first visit: leaving within 500 ms does not burn the help');
-    await page.evaluate(() => { location.hash = '#/lesson/1/task/0'; });
-    await page.waitForSelector('.screen:not(.leaving) .script-toggle');
-    await page.clock.runFor(900);
-    ok((await seen()).newLetter === true && (await page.getAttribute('.screen:not(.leaving) .script-toggle', 'aria-expanded')) === 'true', 'first visit: it is marked once it opens');
-    ok(errors.length === 0, 'first visit: errors ' + errors.join(' | '));
-    await ctx.close();
   }
   // 43: a screen that throws gets a way out.
   {

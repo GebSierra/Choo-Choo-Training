@@ -1,3 +1,4 @@
+import { findScript, boardUnit } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { engineSvg, huntBackdrop, puffEl, FUNNEL_TOP } from '../../art/train2d.js';
 import { pipSvg } from '../../art/pip.js';
@@ -7,7 +8,6 @@ import { sparkle } from '../../components/sparkle.js';
 import { K, timers, watchSize, starRow, shake, idleHints } from '../../components/game-kit.js';
 import { order, roundsFor, boardWords } from '../../games-data.js';
 import { accentOf } from '../../theme.js';
-import { soundPhrase } from '../../lessons.js';
 import { sfx } from '../../sfx.js';
 import { soundOfLetter, letterUnits } from '../../order.js';
 
@@ -20,14 +20,14 @@ const TRAIN_W = Math.round(116 * K), FLIP = 150, STAGGER = 60, NEXT_MS = 600, FI
 // phone's voice. Reduced motion: no flip, the letters swap with a short fade.
 export function build(ctx) {
   const { lesson, speech, curriculum } = ctx;
-  const roundSound = () => curriculum.sounds[words[Math.min(round, words.length - 1)].target];
+  const now = () => { const w = words[Math.min(round, words.length - 1)]; return { ...w, ...boardUnit(w.word, w.target, lesson.number) }; }; // key: the sound the letters really say (ll in sell says l-)
   const rounds = roundsFor(lesson, 'board');
   const words = (lesson.board || boardWords(order(curriculum), lesson.number, rounds)).slice(0, rounds);
   const T = timers();
   let round = 0, locked = true, done = false, tiles = [], W = 0, serial = 0, endAnims = [];
 
   const prompt = sayPrompt();
-  const hear = h('button', { class: 'say-hear board-hear', type: 'button', 'aria-label': 'Hear the sound again', onclick: () => saySound(ctx, words[round].target, prompt, { lead: `This is ${words[round].word}.`, play: true }) }, icon('speaker', 32));
+  const hear = h('button', { class: 'say-hear board-hear', type: 'button', 'aria-label': 'Hear the sound again', onclick: () => saySound(ctx, now().key, prompt, { lead: `This is ${words[round].word}.`, play: true }) }, icon('speaker', 32));
   const row = h('div', { class: 'flap-row' });
   const board = h('div', { class: 'flap-board', role: 'group', 'aria-label': 'station board' }, h('span', { class: 'flap-chain l', 'aria-hidden': 'true' }), h('span', { class: 'flap-chain r', 'aria-hidden': 'true' }), row);
   const wall = h('div', { class: 'station-wall', 'aria-hidden': 'true' }, h('span', { class: 'wall-clock' }, h('i'), h('i')));
@@ -61,7 +61,7 @@ export function build(ctx) {
   const setTile = (b, ch, isTarget) => { b.dataset.letter = ch; b.dataset.target = isTarget ? '1' : '0'; b.firstChild.replaceChildren(letterFace(ch, INK)); };
   const wordKey = (w) => w.word;
 
-  function say() { const mine = serial; return saySound(ctx, words[round].target, prompt, { lead: `This is ${words[round].word}.`, stale: () => mine !== serial || done }); }
+  function say() { const mine = serial; return saySound(ctx, now().key, prompt, { lead: `This is ${words[round].word}.`, stale: () => mine !== serial || done }); }
 
   function layout(w) {
     const first = !W;
@@ -171,8 +171,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => parts,
-    gist: () => `Find ${soundPhrase(roundSound())}.`, // the same short form as Letter Hunt, in every round and lesson
-    script: () => "Read the word on the board to your child: 'This is …' The recording plays the sound. If it does not, say the sound shown at the top. Your child taps the letter that makes it. If they are stuck, say the sound together.",
+    script: () => { const w = now(); return findScript('board', curriculum.sounds[w.target], { word: w.word, unit: w.unit, sounds: curriculum.sounds }); },
     again: () => { again(); speech.say(parts); },
     cleanup: () => { T.clear(); hints.stop(); stopWatching(); endAnims.forEach((a) => a.cancel()); },
   };

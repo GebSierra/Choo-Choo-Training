@@ -1,3 +1,4 @@
+import { tunnelScript } from '../../coach.js';
 import { h, animate, reduced } from '../../dom.js';
 import { huntBackdrop, wagonSvg, puffEl } from '../../art/train2d.js';
 import { glyphSvg } from '../../glyphs.js';
@@ -5,7 +6,7 @@ import { letterText } from '../../letters.js';
 import { accentOf } from '../../theme.js';
 import { timers, watchSize, starRow, idleHints } from '../../components/game-kit.js';
 import { tunnelRounds } from '../../games-data.js';
-import { soundPhrase } from '../../lessons.js';
+import { soundText, slowSounds } from '../../scripts.js';
 import { sfx } from '../../sfx.js';
 
 const SWIPE = 24, ROLL_MS = 650, GO_MS = 760, BACK_MS = 560;
@@ -103,14 +104,15 @@ export function build(ctx) {
   });
   function again() { T.clear(); hints.arm(); rounds = tunnelRounds(ck); round = 0; done = false; el.dataset.state = 'playing'; stars.reset(); scene.querySelectorAll('.steam-puff').forEach((p) => p.remove()); newRound(); }
 
-  const [a, b] = (ck.pair || []).map((k) => soundPhrase(ctx.curriculum.sounds[k]));
-  const which = ck.sides[1].signText ? `the word ${ck.pair[0]}-` : ck.mode === 'vowel' ? 'the middle sound' : 'the first sound';
+  const scriptNow = () => { // what this round's car says
+    const r = rounds[Math.min(round, rounds.length - 1)], sounds = ctx.curriculum.sounds, letter = r.kind === 'letter';
+    return tunnelScript({ kind: r.kind, value: r.value, say: letter ? soundText(r.value, sounds) : ck.tunnelLine ? r.value : slowSounds(r.value, sounds, ck.after) });
+  };
   const prompt = [{ tts: 'Which tunnel is it for?' }];
   return {
     el, flush: true,
     parts: () => prompt,
-    gist: () => 'Which tunnel is it for?', // one wording in every round
-    script: () => ck.tunnelLine ? `Say: 'Which tunnel does the car go in?' ${ck.tunnelLine} Then your child taps the tunnel, or slides the car to it. If the car rolls back, say the word slowly together and try again.${ck.hint ? ' ' + ck.hint : ''}` : `Say: 'Which tunnel does the car go in?' Your child looks at the letter or word on the car, says it, and listens for ${ck.sides[1].signText ? 'the breath sound ' + a : 'the sound'}. Then your child taps the tunnel, or slides the car to it. ${ck.sides[1].signText ? '' : `Listen for ${which}: ${a} or ${b}. `}If the car rolls back, say both sounds slowly together and try again.${ck.hint ? ' ' + ck.hint : ''}`,
+    script: scriptNow,
     again: () => { again(); speech.say(prompt); },
     cleanup: () => { T.clear(); hints.stop(); stop(); },
   };

@@ -160,7 +160,7 @@ for (const vp of VIEWPORTS) {
           await page.waitForTimeout(550);
           const rp = await audit(page, `${vp.name} L${L} T${i} ${title} word ${w + 1} revealed`);
           ok(rp.length === 0, rp.join(' | '));
-          if (w < reveal[1] - 1) { await page.locator('.btn.ghost.small').click(); await page.waitForTimeout(450); }
+          if (w < reveal[1] - 1) { await page.locator('.btn.next').click(); await page.waitForTimeout(450); }
         }
       } else if (title === 'Ticket Check') {
         await page.locator('.opt-card').first().click();
@@ -223,7 +223,7 @@ for (const vp of VIEWPORTS) {
 if (!FAST) {
 // Letter Hunt's dealer on its own, with a seeded generator.
 dealerChecks(ok);
-// The parent script: one compact bar that opens as a sheet, and the room it gives every task.
+// The grown-up's strip, and the room it gives every task.
 await roomChecks({ browser, url, ok });
 for (const vp of VIEWPORTS) await barChecks({ browser, url, ok, vp, shot: async (page, name) => page.screenshot({ path: path.join(OUT, `script-${vp.name}-${name}.png`) }) });
 await timerAndFirstVisitChecks({ browser, url, ok });
@@ -315,10 +315,11 @@ await sackGrownupsChecks({ browser, url, ok });
   await page.waitForTimeout(500);
   ok((await page.locator('.hold-btn').count()) === 0 && (await page.locator('a[href^="http"]').count()) === 0, 'Watch My Mouth: no outside link or hold button');
   // Walk the remaining tasks.
-  for (let k = 0; k < COUNT(1) - 2; k++) { await page.click('.btn.next'); await page.waitForTimeout(450); }
+  // Next also goes through the words and questions inside a task, so press it until the title changes.
+  for (let k = 0; k < 40 && (await page.locator('.screen:not(.leaving) .task-head h1').first().textContent()) !== 'Ticket Check'; k++) { await page.click('.btn.next'); await page.waitForTimeout(1200); }
   await page.waitForFunction(() => document.querySelector('.task-head h1')?.textContent === 'Ticket Check');
   await page.locator('.opt-card').first().click();
-  await page.click('.btn.next');
+  for (let k = 0; k < 8 && !(await page.locator('.finish').count()); k++) { await page.click('.btn.next').catch(() => {}); await page.waitForTimeout(1200); }
   await page.waitForSelector('.finish');
   ok(page.url().endsWith('#/lesson/1/finish'), 'last Next opens the finish screen');
   await page.click('.btn.got'); // one tap records got-it; the railway opens by itself after the success moment
@@ -599,7 +600,7 @@ for (const [name, raw] of [
   // 1. Nothing is spoken before a tap; nothing leaves the origin at runtime; every script speaker is safe.
   const { ctx, page, errors } = await newPage(browser, VIEWPORTS[0]);
   await page.addInitScript(SPEECH_STUB);
-  await page.addInitScript(ALL_OPEN);
+  await page.addInitScript(SEED(JSON.parse(DONE_JSON), { playSounds: false, migrated1912: true, fullInstructions: true })); // the full card, which has the script's speaker
   const external = [];
   page.on('request', (r) => { if (!r.url().startsWith(url) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) external.push(r.url()); });
   await page.goto(url + '#/lesson/2/task/1');
@@ -613,7 +614,7 @@ for (const [name, raw] of [
       await page.waitForSelector('.task-screen');
       await page.waitForTimeout(700);
       await page.evaluate(() => { window.__spoken.length = 0; window.__events.length = 0; });
-      await page.locator('.script-bar .speak-btn').click();
+      await page.locator('.script-card .speak-btn').click();
       await page.waitForTimeout(250);
       await page.locator('.task-stage > .speak-btn').click();
       await page.waitForTimeout(250);

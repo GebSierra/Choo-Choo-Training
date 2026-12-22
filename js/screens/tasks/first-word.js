@@ -1,7 +1,7 @@
+import { firstWordScript } from '../../coach.js';
 import { h, animate, reduced } from '../../dom.js';
 import { wordSvg } from '../../glyphs.js';
 import { slideBlend, placeBand, startSweep, handCue } from '../../components/slide-blend.js';
-import { slowSounds } from '../../scripts.js';
 import { confetti } from '../finish.js';
 import { keepsakeButton, keepsakeHeadline } from '../../components/keepsake.js';
 
@@ -62,8 +62,7 @@ export function build({ checkpoint, step, curriculum, speech, refresh, setDone, 
     el, lockScroll: true,
     targetWords: () => words,
     parts: () => partsFor(),
-    script: () => `Let your child try first: your child slides a finger under the word and says it. Then tap Read it! If they are stuck, sound it out together. Still stuck? Say it yourself, then have your child say it after you. (Smooth and joined: ${slowSounds(words[i], sounds)}.)`,
-    gist: () => 'Slide, say it, tap Read it!',
+    script: () => firstWordScript(words[i], sounds),
     again: () => { celebrated = false; i = 0; show(); },
     cleanup: teardown,
   };

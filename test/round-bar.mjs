@@ -1,4 +1,4 @@
-// The "Say this" bar (collapsed gist and expanded script) must never name a different sound than the round card, in every round of
+// The "Say this" bar strip must never name a different sound than the round card, in every round of
 // Green Light and Station Board in every Review Stop that has them; and no word the child must blend or read ever reaches the
 // phone's text to speech (Saying Sounds). Run alone: node test/round-bar.mjs
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { tasksFor } from '../js/lessons.js';
 
 const CUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum.json'), 'utf8'));
 const STOPS = CUR.checkpoints.filter((k) => k.kind === 'review');
-const tokens = (t) => (t.match(/\b([a-z])\1{2}\b|\b(?:sh|th)hh\b|\b(?:kw|ks|ch|th|ng|nk|[a-z])-/g) || []); // two-letter sounds too: shhh, thhh, ch-, th-, ng-, nk-
+const tokens = (t) => (t.match(/\b([a-z])\1{2}\b|\b(?:ehh|ahh|nng)\b|\b(?:sh|th)hh\b|\b(?:kw|ks|ch|th|ng|nk|[a-z])-/g) || []); // two-letter sounds too: shhh, thhh, ch-, th-, ng-, nk-
 
 let failures = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { failures++; console.error('FAIL: ' + m); } };
@@ -23,7 +23,7 @@ async function openRoute(route, settings = {}) {
   await made.page.goto(url + route);
   return made;
 }
-const barTexts = (page) => page.evaluate(() => ({ gist: document.querySelector('.script-first').textContent, script: document.querySelector('.script-text').textContent, card: document.querySelector('.say-prompt').hidden ? '' : document.querySelector('.say-text').textContent }));
+const barTexts = (page) => page.evaluate(() => ({ script: document.querySelector('.script-text').textContent, card: document.querySelector('.say-prompt').hidden ? '' : document.querySelector('.say-text').textContent }));
 
 async function walk(page, tag, targetSel, rounds, cls) {
   for (let r = 0; r < rounds; r++) {
@@ -32,7 +32,7 @@ async function walk(page, tag, targetSel, rounds, cls) {
     const t = await barTexts(page);
     const card = tokens(t.card);
     ok(card.length > 0, `${tag} round ${r + 1}: the card names a sound (${t.card})`);
-    for (const [where, text] of [['gist', t.gist], ['script', t.script]]) ok(tokens(text).every((x) => card.includes(x)), `${tag} round ${r + 1}: the ${where} names only the card's sound (${tokens(text)} vs ${card}) [${text}]`);
+    for (const [where, text] of [['strip', t.script]]) ok(tokens(text).every((x) => card.includes(x)), `${tag} round ${r + 1}: the ${where} names only the card's sound (${tokens(text)} vs ${card}) [${text}]`);
     await page.locator(targetSel).first().tap();
     await page.waitForTimeout(1100);
   }
@@ -61,12 +61,12 @@ for (const k of STOPS) {
   for (let n = 0; n < 3; n++) {
     await page.locator('.sounds-stage').first().tap().catch(() => {});
     await page.waitForTimeout(300);
-    await page.locator('.sounds-body .btn.ghost.small').first().tap().catch(() => {});
+    await page.locator('.btn.next').first().tap().catch(() => {});
     await page.waitForTimeout(300);
   }
   await page.locator('.task-stage > .speak-btn').click().catch(() => {});
   await page.locator('.btn.again').click().catch(() => {});
-  await page.locator('.script-bar .speak-btn').first().click().catch(() => {});
+  await page.locator('.script-card .speak-btn').first().click().catch(() => {});
   await page.waitForTimeout(600);
   const said = await page.evaluate(() => window.__events.filter((e) => e.type === 'tts').map((e) => e.text));
   ok(words.size > 0, 'Saying Sounds: found the words on screen');

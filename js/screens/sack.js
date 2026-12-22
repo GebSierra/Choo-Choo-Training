@@ -1,3 +1,4 @@
+import { sackScript } from '../coach.js';
 import { h, animate, reduced, icon } from '../dom.js';
 import { wagonSvg, engineSvg, dockBackdrop, puffEl, FUNNEL_TOP } from '../art/train2d.js';
 import { pipSvg } from '../art/pip.js';
@@ -6,8 +7,7 @@ import { sparkle } from '../components/sparkle.js';
 import { picture } from '../components/picture.js';
 import { K, timers, watchSize, starRow, shake, shuffle } from '../components/game-kit.js';
 import { accentOf } from '../theme.js';
-import { soundPhrase, fit, sackPool, roundCaps } from '../lessons.js';
-import { firstSoundOut } from '../scripts.js';
+import { sackPool, roundCaps } from '../lessons.js';
 import { soundOfLetter, spellingsOf } from '../order.js';
 import { sfx } from '../sfx.js';
 
@@ -294,12 +294,7 @@ export function build({ checkpoint, curriculum, speech, refresh, setProgress, se
   return {
     el, flush: true,
     parts: () => say,
-    script: () => checkpoint.plan
-      ? `Say: 'Find the ${firstSoundOut(curWord(), curriculum.sounds)}.' Say the first sound the way it is written. Your child drags the picture into the wagon. The app does not say right or wrong. You decide. If it was not the right one, say the first sound together.`
-      : `Say: 'Which one starts with ${soundPhrase(sound())}?' Your child drags the picture into the wagon. The app does not say right or wrong. You decide. If it was not the right one, say the sound together.`,
-    gist: () => checkpoint.plan
-      ? fit(`Say: Find the ${firstSoundOut(curWord(), curriculum.sounds)}.`, `Find the ${firstSoundOut(curWord(), curriculum.sounds)}.`)
-      : fit(`Ask: which starts with ${soundPhrase(sound())}?`, `Ask: ${soundPhrase(sound())}?`),
+    script: () => sackScript({ word: checkpoint.plan ? curWord() : null, sound: sound(), sounds: curriculum.sounds }),
     again: () => { again(); speech.say(say); },
     cleanup: () => { T.clear(); stopDemo(); stopWatching(); endAnims.forEach((a) => a.cancel()); },
   };

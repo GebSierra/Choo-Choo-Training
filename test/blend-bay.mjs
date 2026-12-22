@@ -232,7 +232,7 @@ export async function screenChecks({ browser, url, ok }) {
     ok(g.box.x >= 0 && g.box.r <= vp.width && !g.overflow, `Saying Sounds (lesson ${n}) at ${vp.name}: the word fits (x ${Math.round(g.box.x)} to ${Math.round(g.box.r)}, width ${Math.round(g.box.w)})`);
     if (n === 42) {
       for (const w of ['crust', 'blend', 'frost', 'plant']) {
-        await m.page.getByText('Next word').click();
+        await m.page.locator('.btn.next').click();
         await m.page.waitForTimeout(500);
         const f = await m.page.evaluate(() => { const s = document.querySelector('.word-glyphs'), r = s.getBoundingClientRect(); return { word: s.getAttribute('aria-label'), units: s.querySelectorAll('.glyph-letter').length, x: r.x, r: r.right }; });
         ok(f.word === w && f.units === 5 && f.x >= 0 && f.r <= vp.width, `Saying Sounds (lesson 42): ${w} is a five-sound word and fits 360x640 (${f.units} letters, ${Math.round(f.x)} to ${Math.round(f.r)})`);

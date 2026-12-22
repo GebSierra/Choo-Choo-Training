@@ -103,10 +103,12 @@ hint and feedback message follows them.
 7. **Accuracy before speed.** Speed goals start only after a pattern is read accurately.
 8. **Letter sounds come from a real voice.** Every letter sound and blended sound the child hears is a recording of a
    person. The phone's synthetic voice may read whole words and sentences, never an isolated letter sound.
-9. **The grown-up models only when something is new, or after a failed try.** The first time a child meets something completely new
-   (a new sound, a new kind of word, a new activity) the grown-up shows it: "I do, we do, you do." Every other time the child
-   recalls first, without help (retrieval practice): "Let your child try first." Only if they are stuck: sound it out together;
-   still stuck: the grown-up says it and the child says it after.
+9. **The grown-up models only when something is new, or after a missed try.** Something new goes "My turn, Together, Your
+   turn." Everything taught before starts with a question, and the child tries first, without help (retrieval practice).
+10. **Every correction ends with the child.** If the answer is wrong, or does not come in about 3 seconds: tell it, say it
+   together, then ask again. It never stops at the grown-up's answer.
+11. **The grown-up's lines never cover the activity.** They are a few short lines in a strip under it
+   (docs/DIRECT-INSTRUCTION.md).
 
 ## 4. How we teach blending
 
@@ -219,8 +221,8 @@ controlled, natural-sounding text.
 > own finding is that sound awareness works best tied to letters, and these children are already learning letter sounds, so that
 > time goes to blending with letters (Saying Sounds). Stage 1 sound play keeps its own oral blending, where there are no letters
 > yet. **The Sound Story playlist and the Alphabet song are removed** (no outside YouTube links anywhere in the app).
-> **Parent text:** new sounds and skills follow "I do, we do, you do"; practice and review follow "the child tries first; if stuck,
-> sound it out together; still stuck, the grown-up says it and the child says it after" (`READ_HELP` in js/scripts.js).
+> **Parent text:** new sounds and skills follow "My turn, Together, Your turn"; practice and review start with a question, and a
+> missed answer is told, said together and asked again (js/coach.js, docs/DIRECT-INSTRUCTION.md; reworded 2026-12-22).
 
 ## 8. Mastery and review
 
@@ -545,30 +547,26 @@ Each is short enough for a card or a social post.
 
 1. **Did you know?** Teaching letter sounds step by step is one of the most tested ideas in education. Decades of
    studies agree that systematic phonics helps children learn to read, and Choo Choo Training is built on it.
-2. **Did you know?** Frequent, short practice beats occasional long sessions. Find a regular time each day for a lesson.
+2. **Did you know?** Ten to fifteen minutes a day works better than one long session on the weekend. Find a regular time, and stop while it is still fun.
 3. **Did you know?** Speaking is the foundation of reading. When your child answers with one word ("milk," "play"), ask
    for a whole sentence, and model it: "I want milk." "I want to play."
-4. **Did you know?** Children learn best by seeing or hearing it done first. If your child is stuck on a sound, say it
-   first, then invite them: "You try!"
+4. **Did you know?** New sound? Say it first, say it together, then let your child say it alone. Old sound? Let your child try first. Remembering it without help is what makes it stick.
 5. **Did you know?** Strong readers look at every letter in a word. When your child gets stuck, say "Let's sound it out."
 6. **Did you know?** Children blend better when sounds are stretched together ("mmmaaat") than chopped apart
    ("m... a... t"). Chopping makes them forget the first sound by the time they reach the last.
-7. **Did you know?** Say /m/ as "mmm," not "muh." Extra "uh" sounds make blending harder: "buh-a-tuh" doesn't sound like
-   "bat." Keep stop sounds short and crisp, like a tiny hiccup.
+7. **Did you know?** Say "mmm," not "muh." Extra "uh" sounds make blending harder: "buh-a-tuh" doesn't sound like "bat." Keep sounds like t, p and b short and crisp, like a tiny hiccup.
 8. **Did you know?** Sound games work noticeably better when letters are involved. Say "sun," then have your child
    find the letter that makes the first sound.
 9. **Did you know?** Spelling practice makes children better readers, not just better spellers. Say "map" and have your
    child build it with magnet letters.
 10. **Did you know?** Mixing up b and d is a normal stage of learning to read, common through about age 7. On its own,
     it isn't a sign of dyslexia. If it continues into third grade, mention it to the teacher.
-11. **Did you know?** Letter names can mislead. "W" is called "double-u," so some children think it says /d/. When
-    reading, use letter sounds ("this says /w/") instead of names.
+11. **Did you know?** Letter names can mislead. "W" is called "double-u," so some children think it starts with the sound of d. When reading, say the sound the letter makes, not its name.
 12. **Did you know?** Short e (bed) and short i (big) sound so alike that many children mix them up. Play "pin or pen?"
     and "bit or bet?" Listening for the difference helps reading too.
 13. **Did you know?** Children often read the first letter and guess the rest. Try the "change one letter" game: sat,
     sit, sip, tip, tap. It trains them to look at every letter.
-14. **Did you know?** Short, spaced practice beats long sessions. Ten to fifteen minutes a day works better than an hour
-    on the weekend.
+14. **Did you know?** A correction is finished only when your child gets it right alone. Tell the answer, say it together, then ask the same question again. A minute later, ask once more.
 15. **Did you know?** Rereading the same short story builds fluency. Read a page aloud first, then let your child read it
     3 or 4 times over a few days.
 16. **Did you know?** Most "sight words" are only partly tricky. In "said," only the "ai" is unusual. Sound out the
