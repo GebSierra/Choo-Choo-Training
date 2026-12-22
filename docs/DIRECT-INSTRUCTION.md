@@ -76,7 +76,9 @@ The first rule: the grown-up's lines never cover the letter or picture.
 - **Word building names the new word** ("Tap a car to make cape."), so it is spelling, not reading. The child reads the first word without help, and reads the new one back.
 
 - **Several blends at once**: some blend lessons teach three or four pairs of one family together (sn, sw, sm, sl).
-- **Pictures have their word under them**, so a child who knows the letter can use it in a "starts with" question.
+- **Most pictures have their word under them**, so a child who knows the letter can use it in a "starts with" question.
+- **Ticket Check** mostly asks the child to pick today's letter or picture, which is easier than saying the sound. Lessons 1 and 2 also ask "What sound?".
+- **Practicing Words** still sorts pictures by first sound in the late lessons, which is below the level of a child reading napkin.
 - **Watch My Mouth** in the later lessons is copying, not a test: the child says the word after the grown-up.
 
 A person should read new lines for things the tests cannot see: soft and hard g and c, whether -s says sss or zzz, whether -ed says t- or d-, the two th sounds, and parts that are not real words.

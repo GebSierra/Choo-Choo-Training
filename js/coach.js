@@ -172,7 +172,7 @@ export function checkScript(q, s, sounds) {
 // ---- Heart words ------------------------------------------------------------------------------------------------
 const SAY = { a: 'say uh', the: 'say thuh', I: 'say eye', live: 'live here' }; // words a grown-up could read two ways
 // The odd part is named first, where it is one part with one short sound (the: uh; is: zzz). The heart on the screen marks it.
-const PART_SAYS = { is: 'zzz', the: 'uh', to: 'oo', he: 'ee', me: 'ee', be: 'ee', go: 'oh', no: 'oh', so: 'oh', we: 'ee', she: 'ee', want: 'ahh', my: 'eye', you: 'oo', of: 'vvv', said: 'ehh', do: 'oo', they: 'ay', what: 'uh', where: 'air' };
+const PART_SAYS = { is: 'zzz', the: 'uh', to: 'oo', he: 'ee', me: 'ee', be: 'ee', go: 'oh', no: 'oh', so: 'oh', we: 'ee', she: 'ee', want: 'ahh', my: 'eye', you: 'oo', said: 'ehh', do: 'oo', they: 'ay', what: 'uh', where: 'air' };
 const heartSay = (d) => (PART_SAYS[d.word] ? `"The heart part says ${PART_SAYS[d.word]}. ${up(d.word)}."` : `Point. "${d.word}."`) + (SAY[d.word] ? ` (${SAY[d.word]})` : '');
 export const heartTeach = (d) => teach(heartSay(d), d.word, '"What word?" Tap [Got it].', `${heartSay(d)} | "With me: ${d.word}." | "What word?"`);
 export const heartFind = (d) => rows(['Ask', `"Find the word ${d.word}."`], right(d.word), ['If missed', `Point. ${fix(`${d.word}.`, d.word, 'Which one?')}`]);
