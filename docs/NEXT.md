@@ -20,6 +20,10 @@ Last session finished every item of the previous handoff. Full `npm test` result
   he/she in a line with the child's name). Review tiles shrink when a review has more than six words.
 - Test fix: smoke's precache size check counts an unrecorded optional letter sound as 0 bytes.
 
+## Grown-up lines and direct instruction (1.9.51, 2026-12-22)
+- Owner: the grown-up's text must not cover the letter or picture; keep it short, beside the activity or briefly before it. The pop-up sheet is gone. All lines are in js/coach.js; rules in docs/DIRECT-INSTRUCTION.md; tests: test/coach.mjs, test/script.mjs.
+- This replaces the older wording rules below ("I do, we do, you do", gists of 28 characters, the "Say this" sheet).
+
 ## HOSTING (2026-10-08) — read before pushing
 - The APP is served by **GitHub Pages** again (free, unlimited releases): repo Settings > Pages, branch main, root,
   custom domain app.choochootraining.com; Porkbun CNAME `app` -> gebsierra.github.io. A push to `main` = a release.

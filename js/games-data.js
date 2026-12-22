@@ -83,9 +83,11 @@ const dist = (a, b) => {
 const once = (w, k, n) => letterUnits(w, n).filter((c) => soundOfLetter(c) === k).length === 1; // k is a sound key: c and k count together
 // The words of lesson n: up to 4 letters, all taught; each round's target sound appears exactly once in its word; each
 // next word is the closest to the last one (fewest letters changed; ties go to the bank order). Null when a round has no word.
+// The buzzing th (this, that) is a second sound of th: Station Board asks only about the th that lesson 28 teaches (thin, bath).
+const BUZZING_TH = ['this', 'that', 'then', 'them'];
 export function boardWords(order, n, rounds = 4) {
   const taught = lettersOfSounds(order.slice(0, n));
-  const pool = [...WORD_BANK, ...(n >= 26 ? DOCKS_BANK : [])].filter((w) => w.length <= 4 && isReadable(w, taught));
+  const pool = [...WORD_BANK, ...(n >= 26 ? DOCKS_BANK : [])].filter((w) => w.length <= 4 && isReadable(w, taught) && !BUZZING_TH.includes(w));
   const out = []; let prev = null; const turns = {};
   for (const k of roundTargets(order, n, rounds)) {
     let c = pool.filter((w) => once(w, k, n) && !out.some((o) => o.word === w));

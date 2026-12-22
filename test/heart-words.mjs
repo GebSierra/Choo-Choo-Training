@@ -80,8 +80,8 @@ const count = (page, s) => page.locator(s).count();
 const ds = (page, k) => page.evaluate((key) => document.querySelector('.proto.heart').dataset[key], k);
 const ttsAll = (page) => page.evaluate(() => window.__events.filter((e) => e.type === 'tts').map((e) => e.text));
 const clips = (page) => page.evaluate(() => window.__events.filter((e) => e.type === 'clip').map((e) => e.src));
-const promptText = (page) => page.evaluate(() => { const p = [...document.querySelectorAll('.task-stage .say-prompt')].find((x) => !x.hidden && x.offsetParent); return p ? p.querySelector('.say-text').textContent : null; });
-const gist = (page) => page.evaluate(() => document.querySelector('.script-first, .task-foot')?.textContent || '');
+const promptText = (page) => page.evaluate(() => { const p = [...document.querySelectorAll('.task-stage .say-prompt')].find((x) => !x.hidden); return p ? p.querySelector('.say-text').textContent : null; });
+const gist = (page) => page.evaluate(() => document.querySelector('.script-text, .task-foot')?.textContent || '');
 const shot = async (page, name) => { if (!process.env.SHOTS) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, name + '.png') }); };
 const nextSub = async (page) => { await page.waitForFunction(() => { const b = document.querySelector('.btn.next'); return b && !b.disabled; }, null, { timeout: 4000 }); await tap(page, '.btn.next'); await page.waitForTimeout(400); };
 
@@ -90,15 +90,15 @@ const nextSub = async (page) => { await page.waitForFunction(() => { const b = d
   const { ctx, page, errors, idx } = await open(6);
   ok((await page.locator('.task-head h1').textContent()).trim() === 'Heart Word', 'the task is called Heart Word');
   ok((await count(page, '.hw-tile')) === 2 && (await count(page, '.hw-tile.regular .hw-link')) === 1 && (await count(page, '.hw-tile.heart-part')) === 1, '"the": two tiles, th linked and regular, e is the heart part');
-  ok(await page.evaluate(() => document.querySelector('.hw-word').classList.contains('plain') && getComputedStyle(document.querySelector('.hw-heartwrap')).opacity === '0'), 'retrieval first: the heart is hidden until the child has had a go');
-  ok((await count(page, '.px-hear')) === 0 && (await promptText(page)) === null, 'no Hear it and no word said before the child has tried');
+  ok(await page.evaluate(() => !document.querySelector('.hw-word').classList.contains('plain')), 'a new word is shown first: the heart marks the tricky part from the start');
+  ok((await count(page, '.px-hear')) === 1 && (await count(page, '.hw-tried')) === 0, 'Hear it is there, and there is no try-first button');
   await shot(page, 'the-1-meet');
-  await tap(page, '.hw-tried');
+  
   ok(!(await page.evaluate(() => document.querySelector('.hw-word').classList.contains('plain'))) && (await promptText(page)) === 'Say: the', 'the heart appears and the grown-up prompt is "Say: the"');
   ok((await count(page, '.judge-bar:not([hidden])')) === 1, 'the judge bar appears for the grown-up');
   ok(!(await ttsAll(page)).some((t) => /\bthe\b/i.test(t) && t.length < 8), 'the phone never says the word (no text to speech)');
   await shot(page, 'the-2-heard');
-  await tap(page, '.judge-btn.help'); ok((await ds(page, 'help')) === '1' && /e says|letter e/.test(await page.locator('.hw-note').textContent()), 'Help shows the tricky part for the grown-up');
+  await tap(page, '.strip-btn'); ok((await ds(page, 'help')) === '1' && /e says|letter e/.test(await page.locator('.hw-note').textContent()), 'Help shows the tricky part for the grown-up');
   await tap(page, '.judge-btn.got');
   await page.waitForFunction(() => document.querySelector('.proto.heart').dataset.state === 'done', null, { timeout: 3000 });
   ok((await ds(page, 'state')) === 'done', 'Got it finishes the first sub-step');
@@ -129,7 +129,7 @@ const nextSub = async (page) => { await page.waitForFunction(() => { const b = d
 // A recording: when assets/audio/heart/the.mp3 exists it plays and the phone says nothing; no prompt shows
 {
   const { ctx, page, errors } = await open(6, PHONE, { clip: true });
-  await tap(page, '.hw-tried'); await page.waitForTimeout(300);
+  
   ok(!(await clips(page)).includes('the.mp3'), 'no autoplay: the recording does not play on its own');
   await tap(page, '.px-hear'); await page.waitForTimeout(300);
   ok((await clips(page)).includes('the.mp3'), 'a recorded clip of the word plays when the speaker is tapped');
@@ -153,33 +153,31 @@ const nextSub = async (page) => { await page.waitForFunction(() => { const b = d
 {
   const { ctx, page } = await open(18);
   ok((await ds(page, 'word')) === 'he' && (await count(page, '.hw-tile')) === 2, 'lesson 18 starts with "he": h regular, e the heart part');
-  await tap(page, '.hw-tried');
+  
   await shot(page, 'sunny-hills-he');
   await ctx.close();
 }
-// The grown-up text: a gist of at most 28 characters, a Say this script, no jargon beyond "heart word"
+// The grown-up text: short lines in the strip, no jargon beyond "heart word"
 {
   const { ctx, page } = await open(3, PHONE, { settings: { seenScripts: {} } });
   await page.waitForTimeout(900);
   const t = await page.evaluate(() => document.body.innerText);
-  ok(/a word we learn by heart, because a part of it does not follow the sounds yet/.test(t), 'the first time, the grown-up reads what a heart word is');
+  ok(/learned by heart, because a part of it does not follow the sounds yet/.test(t), 'the first time, the grown-up reads what a heart word is');
   ok(await page.evaluate(() => [...document.querySelectorAll('.proto.heart [aria-label]')].every((e) => !/^[a-z]$/i.test(e.getAttribute('aria-label').trim()))), 'no lone-letter aria-label (the one-letter word a is labelled "the word a")');
-  await tap(page, '.hw-tried'); await nextSub(page);
+   await nextSub(page);
   ok(await page.evaluate(() => [...document.querySelectorAll('.proto.heart [aria-label]')].every((e) => !/^[a-z]$/i.test(e.getAttribute('aria-label').trim()))), 'find-it: no lone-letter aria-label either');
   await ctx.close();
 }
 {
   const meet = await import('../js/screens/tasks/heart.js');
   ok(typeof meet.build === 'function' && meet.TIP.includes('does not follow the sounds yet'), 'heart.js exports the builder and the explanation');
-  ok(GIST_MAX === 28, 'the gist limit is 28');
-  for (const g of ['Child tries. Then say it.', 'Say it. Child taps the word.']) ok(g.length <= GIST_MAX, `gist "${g}" fits ${GIST_MAX}`);
 }
 // Fit, targets and no sideways scrolling at three sizes, on the busiest state (the phrase shown) and on the first
 for (const vp of SIZES) {
   for (const state of ['meet', 'find']) {
     const { ctx, page, errors } = await open(vp === PHONE ? 22 : 21, vp);
-    if (state === 'find') { await tap(page, '.hw-tried'); await nextSub(page); await tap(page, '.hw-card[data-right="1"]'); }
-    else await tap(page, '.hw-tried');
+    if (state === 'find') { await nextSub(page); await tap(page, '.hw-card[data-right="1"]'); }
+
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => {
       const root = document.documentElement, small = [...document.querySelectorAll('.proto.heart button, .task-foot .btn')].filter((b) => b.offsetParent && !b.closest('[hidden]')).map((b) => b.getBoundingClientRect()).filter((b) => b.height < 47.5 || b.width < 47.5).length;

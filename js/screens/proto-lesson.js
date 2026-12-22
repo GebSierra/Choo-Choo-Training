@@ -54,7 +54,7 @@ export async function protoTask(ctx, idx) {
   const step = data.steps[index];
   const fill = makeFill(curriculum.sounds);
   const shell = makeShell({ ctx, title: step.name, color: step.color, steps: total, pos: index, from: lastIndex, isLast: false, soundKeys: Object.keys(curriculum.sounds), backLabel: 'Back to the preview', stepNoun: 'Step', autoAdvance: true,
-    tip: step.tip, tipKey: `tip:proto-f:${step.id}`, autoOpen: true, seenKeys: [`proto-f:${step.id}`] });
+    tip: step.tip, tipKey: `tip:proto-f:${step.id}` });
   const current = STEPS[index]({ ...ctx, data, step, fill, refresh: shell.refresh, setDone: shell.setDone });
   const advance = () => { lastIndex = index; router.go(`/proto/f/task/${index + 1}`); };
   const root = shell.mount(current, advance);

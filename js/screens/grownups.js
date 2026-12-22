@@ -1,6 +1,7 @@
 import { h, icon } from '../dom.js';
 import { fullscreenButton } from '../components/fullscreen-button.js';
 import { WELCOME } from '../guide.js';
+import { COACH_GUIDE, rowPieces } from '../coach.js';
 import { characterPicker } from '../components/character-picker.js';
 import { soundCard } from '../components/sound-card.js';
 import { glyphSvg } from '../glyphs.js';
@@ -199,7 +200,7 @@ export function grownupsScreen(ctx) {
         h('label', { class: 'gu-field' }, h('span', {}, 'Voice (US English)'), select), h('label', { class: 'gu-field' }, h('span', {}, 'Speed ', rateOut), rate), test,
         h('div', { class: 'gu-field inline' }, h('span', {}, 'Speak automatically'), toggle),
         h('div', { class: 'gu-field inline' }, h('span', {}, 'Always show full instructions'), fullSwitch),
-        h('p', { class: 'gu-note' }, 'Off: the "Say this" line is one tidy bar that opens when you tap it. On: the full words are always shown, which leaves the activity less room.'),
+        h('p', { class: 'gu-note' }, 'Off: a small strip under each activity shows what to say, and one tap shows what to say if your child misses. On: both always show, which leaves the activity less room.'),
         h('p', { class: 'gu-note' }, speech.hasSynth ? 'The voice comes from your phone. If a voice sounds robotic, pick another one here.' : 'This browser has no text to speech.'),
         h('h3', { class: 'gu-h3 gu-h3-gap' }, 'Sounds and music'),
         h('div', { class: 'gu-field inline' }, h('span', {}, 'Play sounds'), sfxSwitch), h('label', { class: 'gu-field' }, h('span', {}, 'Volume ', sfxOut), sfxRange), sfxTest,
@@ -212,8 +213,9 @@ export function grownupsScreen(ctx) {
       group('Help and the thinking behind the app'),
       sec('Install', h('p', {}, 'Chrome on Android: open the menu, then Add to Home screen, then Install. Edge on Android: open the menu, then Add to phone, then Install. It works offline after the first visit.')),
       ...(fsBtn ? [sec('Screen', fsBtn, h('p', { class: 'gu-note' }, 'Full screen hides the phone bars. It stays on while you move between lessons.'))] : []),
+      fold('How to coach each step', ...COACH_GUIDE.flatMap((g) => [h('h3', { class: 'gu-h3' }, g.title), ...g.body.map((t) => h('p', { class: 'gu-para' }, rowPieces(t).map((p) => (p.say !== undefined ? h('strong', {}, '“', p.say, '”') : p.tap !== undefined ? h('strong', {}, p.tap) : p.text))))])),
       fold('The thinking behind this app', ...WELCOME.slice(1).flatMap((pg) => [h('h3', { class: 'gu-h3' }, pg.title), ...pg.body.map((t) => h('p', { class: 'gu-para' }, t))])),
-      fold('Recorded sounds', clipList, h('p', { class: 'gu-note' }, 'Isolated sounds play from recordings, never from the phone voice. A sound with no recording shows a line for you to say instead ("Say: mmm"). To use your own voice, follow the recording steps.'), h('p', { class: 'gu-note' }, 'Recording steps: see README in the repo.'), h('p', { class: 'gu-credit' }, CLIP_CREDIT), h('p', { class: 'gu-credit' }, WHISTLE_CREDIT)),
+      fold('Recorded sounds', clipList, h('p', { class: 'gu-note' }, 'Isolated sounds play from recordings, never from the phone voice. A sound with no recording shows a line for you to say instead ("Say: mmm"). To use your own voice, follow the recording steps.'), h('p', { class: 'gu-note' }, 'Recording steps: see docs/RECORDING.md in the repo.'), h('p', { class: 'gu-credit' }, CLIP_CREDIT), h('p', { class: 'gu-credit' }, WHISTLE_CREDIT)),
       fold('Levels', h('p', { class: 'gu-note' }, 'Each level adds a special car to the train and a gold star.'), h('div', { class: 'gu-list' }, ...levelRows)),
       fold('All the sounds', ...Object.values(curriculum.sounds).map((s) => soundCard(s))),
       // Developer and Previews join here, in developer mode only (paintDev)

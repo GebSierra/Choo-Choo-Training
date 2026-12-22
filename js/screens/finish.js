@@ -1,3 +1,4 @@
+import { plainVowels } from '../scripts.js';
 import { h, animate, icon } from '../dom.js';
 import { glyphSvg } from '../glyphs.js';
 import { stopIcon } from '../art/train2d.js';
@@ -55,7 +56,7 @@ function finishView({ speech, router, character, heading, badge, accent, onConti
     h('div', { class: 'finish-glyph', style: { '--accent': accent } }, confetti(), ring, h('span', { class: 'finish-chassis', 'aria-hidden': 'true' }, h('i', { class: 'fw-wheel' }), h('i', { class: 'fw-wheel' })), h('span', { class: 'finish-wagon' }, badge), goldStar(), h('span', { class: 'finish-pip' }, pipSvg({ pose: 'cheer' })), h('span', { class: 'finish-kid', 'aria-hidden': 'true' }, kidSvg({ ...character, pose: 'cheer' }))),
     h('h1', {}, heading),
     extra,
-    h('section', { class: 'finish-card' }, h('p', { class: 'finish-for' }, 'For the grown-up'), h('p', { class: 'finish-q' }, 'Did your child get it?'), h('div', { class: 'finish-choices' }, gotIt, again)));
+    h('section', { class: 'finish-card' }, h('p', { class: 'finish-for' }, 'For the grown-up'), h('p', { class: 'finish-q' }, 'Did your child get it?'), h('p', { class: 'finish-help' }, 'Yes means: today\'s sound and the last word were right.'), h('div', { class: 'finish-choices' }, gotIt, again)));
   animate(badge, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.34,1.56,.64,1)' });
   animate(ring, [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'scale(.9)', opacity: .7, offset: .2 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 560, delay: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
   // The voice says "Good job." first; the jingle waits for it to finish (see sfx.js).
@@ -108,7 +109,7 @@ export function checkpointFinishScreen({ store, router, curriculum, speech }, id
     heading: ck.kind === 'book' ? "That's the end of the story." : ck.kind === 'reread' ? 'You read it again!' : ck.kind === 'contrast' ? 'Tricky Sounds, done!' : `That's the ${ck.title.toLowerCase()}.`,
     badge: stopIcon(ck),
     accent: ck.kind === 'book' ? '#E5484D' : ck.kind === 'reread' ? '#3E9C8B' : ck.kind === 'review' ? '#5A8FE0' : ck.kind === 'contrast' ? '#7B61D6' : '#C99A5B', // a book's red cover, a teal reading book, a blue ticket, a crate's wood
-    extra: ck.kind === 'contrast' ? h('p', { class: 'review-message' }, ck.end) : ck.kind === 'review' && ck.summary ? h('div', { class: 'finish-extras' }, reviewMessage(ck.summary), ride) : ride ? ride : ck.kind === 'book' ? storyKeepsake(store, ck) : null,
+    extra: ck.kind === 'contrast' ? h('p', { class: 'review-message' }, plainVowels(ck.end)) : ck.kind === 'review' && ck.summary ? h('div', { class: 'finish-extras' }, reviewMessage(ck.summary), ride) : ride ? ride : ck.kind === 'book' ? storyKeepsake(store, ck) : null,
     onContinue: () => store.setCheckpointResult(ck.id, 'got-it'),
     onPractice: () => {
       if (!store.isCheckpointDone(ck)) store.setCheckpointResult(ck.id, 'practice-again'); // keep the best result

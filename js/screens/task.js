@@ -38,9 +38,7 @@ export function taskScreen(ctx, n, idx) {
   const isLast = pos === tasks.length - 1;
 
   const shell = makeShell({ ctx, title: task.name, color: task.color, steps: tasks.length, pos, from: tasks.findIndex((t) => t.index === lastIndex[lesson.number]), isLast, soundKeys: Object.keys(curriculum.sounds), backLabel: 'Back to lesson', stepNoun: 'Task', autoAdvance: true, world: worldOf(curriculum, lesson.number)?.id || 'W1',
-    // The parent script opens by itself the first time this kind of task, or this lesson, is opened on the device.
-    tip: tipFor(lesson.number, task.type), tipKey: `tip:${lesson.number}:${task.type}`,
-    autoOpen: !['hunt', 'signals', 'wagons', 'board', 'practice', 'chains', 'couple', 'split', 'magic'].includes(task.type), seenKeys: [task.type, ...(pos === 0 && !store.lesson(lesson.number).tasksDone.length ? [`lesson:${lesson.number}`] : [])] });
+    tip: tipFor(lesson.number, task.type), tipKey: `tip:${lesson.number}:${task.type}` });
   const current = BUILDERS[task.type]({ ...ctx, lesson, sound, refresh: shell.refresh, setDone: shell.setDone });
 
   const advance = () => {

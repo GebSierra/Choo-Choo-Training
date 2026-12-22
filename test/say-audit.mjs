@@ -26,7 +26,7 @@ const read = (page) => page.evaluate(() => {
   // The taught letter a is drawn as an inline glyph (no text): read it back as its letter.
   const t = (s) => { const e = q(s); if (!e) return ''; const c = e.cloneNode(true); c.querySelectorAll('svg[data-letter]').forEach((g) => g.replaceWith(g.dataset.letter)); return c.textContent.replace(/\s+/g, ' ').trim(); };
   const pr = q('.say-prompt');
-  return { title: t('.task-head h1'), card: pr && !pr.hidden ? t('.say-text') : '', gist: t('.script-first'), script: t('.script-text'), tip: t('.grown-tip') };
+  return { title: t('.task-head h1'), card: pr && !pr.hidden ? t('.say-text') : '', gist: '', script: t('.script-text'), tip: t('.grown-tip') };
 });
 let seq = 0;
 async function snap(page, lesson, task, round, extra = {}) {
@@ -85,7 +85,7 @@ async function doTask(route, label, lesson, type, ji) {
         for (let i = 0; i < 4; i++) { // the words of Saying Sounds, one by one ("Next word")
           await snap(page, lesson, label, i + 1);
           await page.waitForTimeout(500);
-          await page.locator('.sounds-body .btn.ghost.small', { hasText: 'Next word' }).first().tap({ timeout: 2000 }).catch(() => {});
+          await page.locator('.btn.next').first().tap({ timeout: 2000 }).catch(() => {});
           await page.waitForTimeout(600);
         }
       } else if (type === 'review') {

@@ -67,13 +67,13 @@ export async function dataChecks({ ok }) {
   ok(W7L.every((L) => L.sound === KEYS[L.number] && CUR.sounds[L.sound].glyph === L.sound && CUR.sounds[L.sound].clip === null && CUR.sounds[L.sound].pattern === KIND[L.number] && L.pattern === KIND[L.number] && spellingsOf(L.sound).join() === L.sound && !CUR.sounds[L.sound].part && !CUR.sounds[L.sound].blend), 'data: each lesson has one key that is also its glyph, a pattern (not a sound, a blend or a word part), and no recording (the grown-up says it)');
   ok(PATTERN_KEYS.join() === 'open,a_e,i_e,o_e,u_e,e_e' && SILENT_E_KEYS.join() === 'a_e,i_e,o_e,u_e,e_e' && NO_GLYPH.includes('semix') && isPatternKey('semix') && !isPatternKey('end-s') && !isPatternKey('st') && !isPatternKey('a'), 'order: the pattern keys, and the mixed review has no glyph of its own for the letter games');
   ok(soundOfLetter('a_e') === 'a_e' && soundOfLetter('open') === 'open' && soundOfLetter('a') === 'a' && soundOfLetter('k') === 'c', 'units: the pattern keys are their own keys; the letters are untouched');
-  // 2. frozen: lessons 1 to 50 and everything before World 7 are byte for byte what they were (digests of the data as of 1.9.48; change them only on purpose)
-  ok(sha(CUR.lessons.slice(0, 50)) === '8d091ea492319ff0', 'frozen: lessons 1 to 50 are byte for byte unchanged');
-  ok(sha(Object.fromEntries(Object.entries(CUR.sounds).slice(0, 50))) === '390d141b5e87161d', 'frozen: the sounds of lessons 1 to 50 are unchanged');
-  ok(sha(CUR.checkpoints.filter((k) => !['x15', 'b7', 'v16', 'v17'].includes(k.id))) === '0acfe480fadc71fe', 'frozen: every stop up to the end of World 6 (stories, Tricky Sounds, Review Stops v1 to v15) is unchanged');
-  ok(sha(Object.fromEntries(Object.entries(CUR.heartWords).slice(0, 25))) === '350e8aa1847da2de', 'frozen: the first 25 heart words are unchanged');
+  // 2. frozen: lessons 1 to 50 and everything before World 7 are byte for byte what they were (digests of the data as of 1.9.48; change them only on purpose; reset at 1.9.51 for the direct-instruction pass)
+  ok(sha(CUR.lessons.slice(0, 50)) === '158f82fe33bf9ca6', 'frozen: lessons 1 to 50 are byte for byte unchanged');
+  ok(sha(Object.fromEntries(Object.entries(CUR.sounds).slice(0, 50))) === '2d2c0c0ee953f0e8', 'frozen: the sounds of lessons 1 to 50 are unchanged');
+  ok(sha(CUR.checkpoints.filter((k) => !['x15', 'b7', 'v16', 'v17'].includes(k.id))) === '3052d31400896994', 'frozen: every stop up to the end of World 6 (stories, Tricky Sounds, Review Stops v1 to v15) is unchanged');
+  ok(sha(Object.fromEntries(Object.entries(CUR.heartWords).slice(0, 25))) === '46de94828669a7ee', 'frozen: the first 25 heart words are unchanged');
   ok(sha(CUR.levels.slice(0, 6)) === '6087d71d29339adc' && sha(CUR.worlds) === '9eecc46879fb562d' && sha(CUR.units.slice(0, CUR.units.length - 5)) === '7225a6375a56adfe', 'frozen: levels one to six, the worlds and the units of Stages 1 to 5 are unchanged');
-  ok(sha({ ...CUR.games, hunt: { ...CUR.games.hunt, distractors: Object.fromEntries(Object.entries(CUR.games.hunt.distractors).slice(0, 50)) } }) === '56c113e8c7795900' && sha(CUR.gameDistractors) === '728e2042732c59f2', 'frozen: the game data and the wrong-card pool of lessons 1 to 50 are unchanged');
+  ok(sha({ ...CUR.games, hunt: { ...CUR.games.hunt, distractors: Object.fromEntries(Object.entries(CUR.games.hunt.distractors).slice(0, 50)) } }) === '56c113e8c7795900' && sha(CUR.gameDistractors) === 'ebdb546b7c1c9b97', 'frozen: the game data and the wrong-card pool of lessons 1 to 50 are unchanged');
   // 3. the words of each lesson, and decodability proven from scratch
   for (const [n, words] of Object.entries(WORDS)) ok(CUR.lessons[n - 1].sayingSounds.filter((w) => w.showLetters).map((w) => w.word).join(' ') === words, `lesson ${n} (${SOUNDS[n - 1]}): reading words are ${words}`);
   for (const L of W7L) {
@@ -123,7 +123,7 @@ export async function dataChecks({ ok }) {
   ok(soundText('a_e', CUR.sounds) === 'aaay' && soundText('i_e', CUR.sounds) === 'iiiy' && soundText('o_e', CUR.sounds) === 'oooh' && soundText('u_e', CUR.sounds) === 'yooo' && soundText('e_e', CUR.sounds) === 'eeee' && soundText('open', CUR.sounds) === 'eeee', 'notation: a pattern card is written as how its vowel says its name');
   ok(Object.values(LONG_SAY).every((t) => /([a-z])\1{2,}/.test(t)) && !Object.values(LONG_SAY).some((t) => /(yyy|hhh)/.test(t)), 'notation: every long-vowel notation has a stretched run and none stretches a clipped sound (no yyy, no hhh)');
   ok(W7L.every((L) => L.quickCheck.gist.length <= 28 && L.quickCheck.kind === 'letter' && L.quickCheck.options.length === 3 && L.quickCheck.options.filter((o) => o.correct).length === 1 && L.quickCheck.options[0].glyph === L.quickCheck.options.find((o) => o.correct).glyph && L.quickCheck.promptTextQuiet === 'Listen to your grown-up. Then touch the card.'), 'Ticket Check: a question about a card, three cards, one right, the grown-up gist at most 28 characters');
-  ok(W7L.every((L) => L.introQuiet.length === 1 && /grown-up/.test(L.introQuiet[0].tts) && /pattern/.test(L.introQuiet[0].tts) && !/ new sound/.test(L.intro[0].tts)) && soundCardLines(CUR.sounds.a_e)[0].startsWith('A pattern, not a new sound.') && CUR.sounds.a_e.parentNote.startsWith('A pattern, not a new sound.'), 'wording: a long-vowel pattern is called a pattern, never a sound');
+  ok(W7L.every((L) => L.introQuiet.length === 1 && /grown-up/.test(L.introQuiet[0].tts) && /pattern/.test(L.introQuiet[0].tts) && !/ new sound/.test(L.intro[0].tts)) && soundCardLines(CUR.sounds.a_e)[0].startsWith('The silent e makes the vowel') && CUR.sounds.a_e.parentNote.startsWith('A pattern, not a new sound.'), 'wording: a long-vowel pattern is called a pattern, never a sound');
   ok(W7L.every((L) => [CUR.sounds[L.sound].parentNote, CUR.sounds[L.sound].howTo, L.quickCheck.script, L.quickCheck.gist].every((t) => !/\b(he|she|his|her)\b/i.test(t || '') || /heart words \(he, me, go, my\)/.test(t || ''))), 'wording: the grown-up notes keep to "your child" and neutral words');
   ok(W7L.every((L) => ['hunt', 'wagons', 'signals'].every(() => true)) && CUR.lessons[51].quickCheck.options[0].glyph === 'a_e' && !CUR.lessons[51].quickCheck.options.some((o) => o.glyph === 'a'), 'Ticket Check: the cards are pattern cards, never a bare letter');
   // 7. Magic e Car
@@ -266,10 +266,10 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.goto(url + `#/lesson/${n}/task/1`);
     await m.page.waitForSelector('.new-letter');
     await m.page.waitForTimeout(2800);
-    const d = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.letter-card svg.glyph')].map((g) => ({ key: g.dataset.letter, strokes: g.querySelectorAll('path.stroke').length, links: g.querySelectorAll('path.glyph-link').length, w: g.getBoundingClientRect().width, h: g.getBoundingClientRect().height, r: g.getBoundingClientRect().right })), rows: [...document.querySelectorAll('.blend-rows li')].map((li) => li.textContent), card: document.querySelector('.pattern-card') && document.querySelector('.pattern-card').textContent, overflow: document.documentElement.scrollWidth > innerWidth, tiles: document.querySelectorAll('.word-tile').length, body: document.body.innerText, gist: (document.querySelector('.script-first') || {}).textContent || '' }));
+    const d = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.letter-card svg.glyph')].map((g) => ({ key: g.dataset.letter, strokes: g.querySelectorAll('path.stroke').length, links: g.querySelectorAll('path.glyph-link').length, w: g.getBoundingClientRect().width, h: g.getBoundingClientRect().height, r: g.getBoundingClientRect().right })), rows: [...document.querySelectorAll('.blend-rows li')].map((li) => li.textContent), card: document.querySelector('.pattern-card') && document.querySelector('.pattern-card').textContent, overflow: document.documentElement.scrollWidth > innerWidth, tiles: document.querySelectorAll('.word-tile').length, body: document.body.innerText, gist: (document.querySelector('.script-text') || {}).textContent || '' }));
     ok(d.cards.length === 1 && d.cards[0].key === KEYS[n] && d.cards[0].strokes === GLYPHS[KEYS[n]].strokes.length && d.cards[0].links === 1 && d.cards[0].w > 40 && d.cards[0].r <= (n === 55 ? 360 : 390) && !d.overflow, `New Pattern ${n}: the ${KEYS[n]} card is drawn (${JSON.stringify(d.cards)})`);
-    ok(/A pattern, not a new sound|Short vowels and long vowels/.test(d.card) && rows.every((r, i) => d.rows[i] && d.rows[i].includes(r)) && d.tiles === CUR.sounds[KEYS[n]].words.length, `New Pattern ${n}: the card says a pattern is not a sound and lists ${rows.join(' | ') || 'no rows'} (${d.rows.join(' | ')})`);
-    ok(/New Pattern/.test(d.body) && !/Hold it/.test(d.body) && d.gist.length > 0 && d.gist.length <= 28, `New Pattern ${n}: the step is called New Pattern, the grown-up gist fits ("${d.gist}")`);
+    ok(/say its name|says its name|Short vowels and long vowels/.test(d.card) && rows.every((r, i) => d.rows[i] && d.rows[i].includes(r)) && d.tiles === CUR.sounds[KEYS[n]].words.length, `New Pattern ${n}: the card says a pattern is not a sound and lists ${rows.join(' | ') || 'no rows'} (${d.rows.join(' | ')})`);
+    ok(/New Pattern/.test(d.body) && !/Hold it/.test(d.body) && d.gist.length > 0 && d.gist.length <= 150, `New Pattern ${n}: the step is called New Pattern, the grown-up gist fits ("${d.gist}")`);
     ok(await noSound(m.page), `New Pattern ${n}: nothing plays on its own`);
     if ([51, 52, 55].includes(n)) await shot(m.page, `new-pattern-${n}${n === 55 ? '-360' : ''}`);
     ok(m.errors.length === 0, `New Pattern ${n}: no errors ${m.errors.join(' | ')}`);
@@ -286,11 +286,11 @@ export async function screenChecks({ browser, url, ok }) {
     if (n === 52) {
       await m.page.goto(url + `#/lesson/${n}/task/0`);
       await m.page.waitForSelector('.review');
-      await m.page.getByText('Show it').click();
+      await m.page.getByText('Show the sound').click();
       await m.page.waitForTimeout(300);
       await m.page.locator('button[aria-label="Hear this again"]').first().click();
       await m.page.waitForTimeout(300);
-      ok(m.errors.length === 0 && (await m.page.evaluate(() => (window.__events || []).filter((e) => e.type === 'tts').length === 0)), `Letter Review of two word parts: Show it, then the speaker, no errors and nothing spoken ${m.errors.join(' | ')}`);
+      ok(m.errors.length === 0 && (await m.page.evaluate(() => (window.__events || []).filter((e) => e.type === 'tts' && !/^[a-z]{3,}$/.test(e.text)).length === 0)), `Letter Review, an earlier sound first: Show the sound, then the speaker, no errors and only its picture word spoken ${m.errors.join(' | ')}`);
     }
     await m.ctx.close();
   }
@@ -319,12 +319,12 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.waitForTimeout(900);
     const words = WORDS[n].split(' ');
     for (const [i, w] of words.entries()) {
-      const f = await m.page.evaluate(() => { const s = document.querySelector('.word-glyphs'), r = s.getBoundingClientRect(); return { word: s.getAttribute('aria-label'), letters: [...s.querySelectorAll('.glyph-letter')].map((e) => e.dataset.letter), arc: s.querySelectorAll('path.silent-arc').length, dim: s.querySelectorAll('.glyph-letter.silent-e').length, x: r.x, r: r.right, top: r.top, gist: (document.querySelector('.script-first') || {}).textContent || '', overflow: document.documentElement.scrollWidth > innerWidth }; });
+      const f = await m.page.evaluate(() => { const s = document.querySelector('.word-glyphs'), r = s.getBoundingClientRect(); return { word: s.getAttribute('aria-label'), letters: [...s.querySelectorAll('.glyph-letter')].map((e) => e.dataset.letter), arc: s.querySelectorAll('path.silent-arc').length, dim: s.querySelectorAll('.glyph-letter.silent-e').length, x: r.x, r: r.right, top: r.top, gist: (document.querySelector('.script-text') || {}).textContent || '', overflow: document.documentElement.scrollWidth > innerWidth }; });
       const p = patternSpans(w, n), want = letterUnits(w, n);
-      ok(f.word === w && f.letters.join() === want.join() && f.x >= 0 && f.r <= (n === 55 ? 360 : 390) && !f.overflow && f.gist.length > 0 && f.gist.length <= 28, `Saying Sounds ${n}: ${w} is drawn as ${want.join(' ')} and fits (gist "${f.gist}")`);
+      ok(f.word === w && f.letters.join() === want.join() && f.x >= 0 && f.r <= (n === 55 ? 360 : 390) && !f.overflow && f.gist.length > 0 && f.gist.length <= 150, `Saying Sounds ${n}: ${w} is drawn as ${want.join(' ')} and fits (gist "${f.gist}")`);
       ok(f.arc === (p && p.e != null ? 1 : 0) && f.dim === f.arc, `Saying Sounds ${n}: ${w} ${p && p.e != null ? 'shows the jump arc and a dim e' : 'has no arc'}`);
-      ok(f.gist.includes(w) || f.gist === '' || /then/.test(f.gist), `Saying Sounds ${n}: the gist names the word (${f.gist})`);
-      if (i < words.length - 1) { await m.page.getByText('Next word').click(); await m.page.waitForTimeout(450); }
+      ok(f.gist.toLowerCase().includes(w) || f.gist === '' || /then/.test(f.gist), `Saying Sounds ${n}: the gist names the word (${f.gist})`);
+      if (i < words.length - 1) { await m.page.locator('.btn.next').click(); await m.page.waitForTimeout(450); }
     }
     ok(await noSound(m.page), `Saying Sounds ${n}: nothing plays on its own`);
     if (n === 52 || n === 55) await shot(m.page, `saying-sounds-${n}${n === 55 ? '-360' : ''}`);
@@ -340,8 +340,8 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.waitForSelector('.magic-game .chain-car.gap', { timeout: 10000 });
     await m.page.waitForTimeout(900);
     const first = CUR.lessons[51].magic[0];
-    const d = await m.page.evaluate(() => ({ cars: [...document.querySelectorAll('.magic-track .chain-car:not(.gap)')].map((c) => c.dataset.letter).join(''), choices: [...document.querySelectorAll('.magic-choices .chain-car')].map((c) => c.dataset.letter), prompt: document.querySelector('.say-prompt').textContent, overflow: document.documentElement.scrollWidth > innerWidth, gist: (document.querySelector('.script-first') || {}).textContent, title: document.body.innerText.includes('Magic e Car') }));
-    ok(d.cars === first.from && d.choices.length === 3 && d.choices.includes('e') && new RegExp(`${first.from}.*magic e.*${first.to}`).test(d.prompt) && !d.overflow && d.title && d.gist.length <= 28, `Magic e Car: ${first.from} is a row of letter cars with a gap, three cars, the prompt names ${first.to} (${d.cars}; ${d.choices}; ${d.prompt}; "${d.gist}")`);
+    const d = await m.page.evaluate(() => ({ cars: [...document.querySelectorAll('.magic-track .chain-car:not(.gap)')].map((c) => c.dataset.letter).join(''), choices: [...document.querySelectorAll('.magic-choices .chain-car')].map((c) => c.dataset.letter), prompt: document.querySelector('.say-prompt').textContent, overflow: document.documentElement.scrollWidth > innerWidth, gist: (document.querySelector('.script-text') || {}).textContent, title: document.body.innerText.includes('Magic e Car') }));
+    ok(d.cars === first.from && d.choices.length === 3 && d.choices.includes('e') && new RegExp(`${first.from}.*magic e.*${first.to}`).test(d.prompt) && !d.overflow && d.title && d.gist.length <= 150, `Magic e Car: ${first.from} is a row of letter cars with a gap, three cars, the prompt names ${first.to} (${d.cars}; ${d.choices}; ${d.prompt}; "${d.gist}")`);
     ok(await noSound(m.page), 'Magic e Car: nothing plays on its own');
     const wrong = d.choices.find((c) => c !== 'e');
     await m.page.locator(`.magic-choices .chain-car[data-letter="${wrong}"]`).click();
@@ -406,9 +406,9 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.goto(url + '#/checkpoint/x15/task/1');
     await m.page.waitForSelector('.which-card', { timeout: 10000 });
     await m.page.waitForTimeout(900);
-    const w = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.which-card')].map((c) => c.dataset.word), prompt: (document.querySelector('.say-prompt .say-text') || {}).textContent, gist: (document.querySelector('.script-first') || {}).textContent, overflow: document.documentElement.scrollWidth > innerWidth, hit: [...document.querySelectorAll('.which-card')].map((c) => { const q = c.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }) }));
+    const w = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.which-card')].map((c) => c.dataset.word), prompt: (document.querySelector('.say-prompt .say-text') || {}).textContent, gist: (document.querySelector('.script-text') || {}).textContent, overflow: document.documentElement.scrollWidth > innerWidth, hit: [...document.querySelectorAll('.which-card')].map((c) => { const q = c.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }) }));
     const stop = CUR.checkpoints.find((k) => k.id === 'x15');
-    ok(w.cards.length === 2 && stop.pairs.some((p) => w.cards.includes(p.a) && w.cards.includes(p.b)) && /^Say: /.test(w.prompt) && w.gist.length <= 28 && !w.overflow && w.hit.every(([a, b]) => a >= 48 && b >= 48), `x15: Which One? shows a short word and the same word with a silent e (${w.cards}; ${w.prompt}; "${w.gist}")`);
+    ok(w.cards.length === 2 && stop.pairs.some((p) => w.cards.includes(p.a) && w.cards.includes(p.b)) && /^Say: /.test(w.prompt) && w.gist.length <= 150 && !w.overflow && w.hit.every(([a, b]) => a >= 48 && b >= 48), `x15: Which One? shows a short word and the same word with a silent e (${w.cards}; ${w.prompt}; "${w.gist}")`);
     await shot(m.page, 'which-one-x15');
     ok(await noSound(m.page), 'x15: Which One? plays nothing on its own');
     ok(m.errors.length === 0, `x15: no errors ${m.errors.join(' | ')}`);
@@ -454,8 +454,8 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.goto(url + `#/lesson/53/task/${at(53, 'check')}`);
     await m.page.waitForSelector('.check');
     await m.page.waitForTimeout(800);
-    const c = await m.page.evaluate(() => ({ prompt: (() => { const e = document.querySelector('.check-prompt').cloneNode(true); e.querySelectorAll('svg[data-letter]').forEach((g) => g.replaceWith(g.dataset.letter)); return e.textContent; })(), cards: [...document.querySelectorAll('.opt-card svg.glyph')].map((g) => g.dataset.letter), gist: (document.querySelector('.script-first') || {}).textContent }));
-    ok(/silent e/.test(c.prompt) && c.cards.sort().join() === ['a_e', 'i_e', 'open'].join() && c.gist === 'Which has i and silent e?', `Ticket Check 53: asks for the i_e card among three (${c.prompt}; ${c.cards})`);
+    const c = await m.page.evaluate(() => ({ prompt: (() => { const e = document.querySelector('.check-prompt').cloneNode(true); e.querySelectorAll('svg[data-letter]').forEach((g) => g.replaceWith(g.dataset.letter)); return e.textContent; })(), cards: [...document.querySelectorAll('.opt-card svg.glyph')].map((g) => g.dataset.letter), gist: (document.querySelector('.script-text') || {}).textContent }));
+    ok(/makes kite/.test(c.prompt) && c.cards.sort().join() === ['a_e', 'i_e', 'open'].join() && /makes kite/.test(c.gist), `Ticket Check 53: asks for the i_e card among three (${c.prompt}; ${c.cards})`);
     ok(await noSound(m.page), 'Ticket Check 53: nothing plays on its own');
     await shot(m.page, 'ticket-check-53');
     ok(m.errors.length === 0, `Ticket Check 53: no errors ${m.errors.join(' | ')}`);

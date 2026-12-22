@@ -52,7 +52,7 @@ const TABLE = [
   { n: 14, k: 'g', practice: ['goat', 'gate'], say: 'g-', hold: false, not: 'guh', how: 'Lift the back of your tongue and let your voice out. Short: g-. Do not add uh.',
     tiles: ['g/goat', 'g/gate'], words: ['tag', 'dig', 'pig'], pic: 'goat',
     qc: { kind: 'letter', others: ['m', 's'] }, hunt: 'masitfoc' },
-  { n: 15, k: 'l', practice: ['leaf', 'leg', 'ladder'], say: 'l-', hold: false, not: 'ull or luh', how: 'Put the tip of your tongue behind your top teeth. Say lion but stop before ion: l-. Do not add uh.',
+  { n: 15, k: 'l', practice: ['leaf', 'leg', 'ladder'], say: 'lll', hold: true, not: 'ull or luh', how: 'Put the tip of your tongue behind your top teeth and let your voice flow. Hold it: lll. Do not add uh.',
     tiles: ['l/leaf', 'l/leg', 'l/ladder', 'ie/light'], words: ['lap', 'lip', 'lid'], pic: 'leaf',
     qc: { kind: 'picture', word: 'leaf', others: ['wagon', 'yarn'] }, hunt: 'masponcd' },
   { n: 16, k: 'r', practice: ['rabbit', 'robot', 'rocket'], say: 'rrr', hold: true, not: 'ruh', how: 'Pull your tongue back and let your voice hum. Hold it: rrr. Do not add uh.',
@@ -68,7 +68,7 @@ const TABLE = [
   { n: 18, k: 'e', practice: ['egg'], say: 'eee', asIn: 'egg', hold: true, not: null, how: 'Say eee as in egg. Open your mouth a little, wider than for iii.',
     tiles: ['e/egg', 'e/hen', 'e/nest', 'e/tent'], start: ['e/egg'], words: ['pin', 'pen', 'bet'], pic: 'egg',
     qc: { kind: 'letter', others: ['m', 't'] }, hunt: 'mtpfdnhl',
-    note: 'Let your child say the i sound first (iii as in igloo). Then compare pin and pen: which one has the new sound? Later, bit and bet.' },
+    note: 'Short i and short e sound alike. If your child mixes them up, say pin, then pen, slowly, and bit, then bet. Pen and bet have the new sound: eee, as in egg.' },
   { n: 19, k: 'j', practice: ['jet', 'jump'], say: 'j-', hold: false, not: 'juh', how: 'Let the sound pop out with your lips a little round. Short: j-. Do not add uh.',
     tiles: ['j/jet', 'j/jump'], words: ['jet', 'jug', 'jog'], pic: 'jump',
     qc: { kind: 'picture', word: 'jet', others: ['wagon', 'yarn'] }, hunt: 'mapsfonh' },
@@ -115,13 +115,13 @@ const TABLE = [
     tiles: ['d/duck', 's/sock', 'i/stick', 'o/rock'], start: [], words: ['back', 'sick', 'duck'], pic: 'sock',
     qc: { kind: 'letter', others: ['m', 't'] }, hunt: 'masitpfd',
     note: 'Two letters, one sound: ck says k- and comes at the end of a short word, like back and duck. Slide under both letters at once.' },
-  { n: 30, k: 'ff', alt: ['ll', 'ss', 'zz'], endOnly: true, practice: [], say: 'fff', asIn: 'puff', hold: true, not: null, how: 'Two of the same letter say the same sound as one: ff says fff, ll says l-, ss says sss, zz says zzz.',
+  { n: 30, k: 'ff', alt: ['ll', 'ss', 'zz'], endOnly: true, practice: [], say: 'fff', asIn: 'puff', hold: true, not: null, how: 'Two of the same letter say the same sound as one: ff says fff, ll says lll, ss says sss, zz says zzz.',
     tiles: ['b/ball'], start: [], words: ['puff', 'miss', 'buzz'], pic: 'ball', sayOnly: true,
     qc: { kind: 'letter', others: ['m', 't'] }, hunt: 'masitpdh',
     note: 'Doubled letters come right after a short vowel at the end of a short word: puff, bell, miss, buzz. Two letters, one sound: the same sound the single letter makes. Slide under both letters at once.' },
   { n: 31, k: 'wh', noPictures: true, practice: [], say: 'w-', asIn: 'when', hold: false, not: 'wuh', how: 'wh says w-, the same sound as w. Round your lips, then open them quickly. Do not add uh.',
     tiles: [], start: [], words: ['when', 'whip', 'whiz'], pic: null,
-    qc: { kind: 'letter', others: ['w', 'm'] }, hunt: 'masitpfd',
+    qc: { kind: 'letter', others: ['th', 'm'] }, hunt: 'masitpfd',
     note: 'The letters wh say the same sound as w. Slide under both letters at once. Compare wig and whip: which one has the new letters?' },
   { n: 32, k: 'ng', endOnly: true, practice: [], say: 'ng-', hold: false, not: null, how: 'ng is one sound at the end of a word, like the end of sing. Hum through your nose with the back of your tongue up.',
     tiles: ['ng/ring', 'ng/sing', 'ng/wing'], start: [], words: ['rang', 'long', 'hung'], pic: 'ring',
@@ -136,7 +136,7 @@ const TABLE = [
   // gliding two sounds together ("ssstop", not "suh-top"). `blend` lists the lesson's pairs (js/order.js BLENDS): g the two letters, say how the grown-up writes the glide
   // (a held first sound is stretched: ssst-; two short sounds glide: bl-), asIn an example word. The first pair is the lesson's glyph, the rest are `alt`. practice: only
   // lesson 37 has a picture that starts with its first pair (snail, snake); the rest are met in the tiles and the words. qc: the Ticket Check, a letter question about a pair.
-  { n: 34, k: 'st', blend: [{ g: 'st', say: 'ssst-', asIn: 'last' }, { g: 'ft', say: 'ffft-', asIn: 'soft' }], practice: [], hold: false, not: 'suh-t',
+  { n: 34, k: 'st', blend: [{ g: 'st', say: 'ssst-', asIn: 'nest' }, { g: 'ft', say: 'ffft-', asIn: 'soft' }], practice: [], hold: false, not: 'suh-t',
     how: 'Say the s and the t as one smooth glide: ssst-. Keep the s going, then tap the t. Do not add uh between them.',
     tiles: ['e/nest', 'v/vest'], start: [], words: ['lost', 'soft', 'gift'], pic: 'nest',
     qc: { kind: 'letter', target: 'st', others: ['ft', 'sh'] }, hunt: 'mohnuabe',
@@ -188,42 +188,42 @@ const TABLE = [
   { n: 43, k: 'end-s', part: 'ending', parts: [{ say: 'sss', asIn: 'cats' }, { say: 'zzz', asIn: 'dogs' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Say the word, then add the ending -s. After a quiet sound it says sss: cats. After a buzzing sound it says zzz: dogs.',
     tiles: [], start: [], words: ['cats', 'maps', 'dogs', 'bugs'], pic: null,
-    qc: { kind: 'letter', target: 'end-s', others: ['sh', 'ch'], text: 'Which car is the ending -s, as in cats?', gist: 'Which car is -s?', script: "Say: 'Which car is the ending -s, as in cats?'" }, hunt: 'mohnuabe',
+    qc: { kind: 'letter', target: 'end-s', others: ['sh', 'ch'], text: 'Which car makes cats?', gist: 'Which car is -s?' }, hunt: 'mohnuabe',
     note: 'An ending is a word part, not a new sound. Your child finds the base word first (cat), then the ending (-s): cats. The ending -s says sss after a quiet sound (cats, maps) and zzz after a buzzing one (dogs, bugs). There is no rule to memorize: say the word and let your child listen. The next stop, Tricky Sounds, sorts them.' },
   { n: 44, k: 'end-es', part: 'ending', parts: [{ say: 'iz-', asIn: 'boxes' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Say the word, then add the ending -es. It adds a whole extra beat: box, boxes. Clap it: box-es.',
     tiles: [], start: [], words: ['boxes', 'wishes', 'buses', 'dishes'], pic: null,
-    qc: { kind: 'letter', target: 'end-es', others: ['end-s', 'sh'], text: 'Which car is the ending -es, as in boxes?', gist: 'Which car is -es?', script: "Say: 'Which car is the ending -es, as in boxes?'" }, hunt: 'mohnuabt',
+    qc: { kind: 'letter', target: 'end-es', others: ['end-s', 'sh'], text: 'Which car makes boxes?', gist: 'Which car is -es?' }, hunt: 'mohnuabt',
     note: 'The ending -es comes after the sounds s, x, sh and ch, where just -s would be hard to say. It adds a whole extra beat: box-es, wish-es. Clap the beats with your child. As always, find the base word first, then the ending.' },
   { n: 45, k: 'end-ing', part: 'ending', parts: [{ say: 'ing-', asIn: 'jumping' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Say the base word first, then add the ending -ing: jump, jumping. The ending -ing is one chunk.',
     tiles: [], start: [], words: ['jumping', 'fishing', 'resting', 'singing', 'helping'], pic: null,
-    qc: { kind: 'letter', target: 'end-ing', others: ['end-es', 'end-s'], text: 'Which car is the ending -ing, as in jumping?', gist: 'Which car is -ing?', script: "Say: 'Which car is the ending -ing, as in jumping?'" }, hunt: 'mohnubae',
+    qc: { kind: 'letter', target: 'end-ing', others: ['end-es', 'end-s'], text: 'Which car makes jumping?', gist: 'Which car is -ing?' }, hunt: 'mohnubae',
     note: 'Find the base word first (jump), then add the ending chunk -ing and read it as one piece: jumping. Your child does not sound out i, n and g one at a time. Every base word here keeps its spelling: nothing is dropped and no letter is doubled.' },
   { n: 46, k: 'end-ed', part: 'ending', parts: [{ say: 't-', asIn: 'jumped' }, { say: 'd-', asIn: 'filled' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Say the base word, then add the ending -ed. After a quiet sound it says t-: jumped. After a buzzing sound it says d-: filled. The spelling is always -ed.',
     tiles: [], start: [], words: ['jumped', 'picked', 'filled', 'spilled'], pic: null,
-    qc: { kind: 'letter', target: 'end-ed', others: ['end-ing', 'end-s'], text: 'Which car is the ending -ed, as in jumped?', gist: 'Which car is -ed?', script: "Say: 'Which car is the ending -ed, as in jumped?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'end-ed', others: ['end-ing', 'end-s'], text: 'Which car makes jumped?', gist: 'Which car is -ed?' }, hunt: 'mohnuabs',
     note: 'The spelling is always -ed, but it is not always said the same. It says t- after a quiet sound (jumped, picked) and d- after a buzzing sound (filled, spilled). Say the word and let your child listen. The next lesson adds the third way: a whole extra beat.' },
   { n: 47, k: 'end-ted', part: 'ending', parts: [{ say: 'id-', asIn: 'landed' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'After t or d, the ending -ed is a whole extra beat: land, landed. Clap it: land-ed.',
     tiles: [], start: [], words: ['landed', 'rested', 'lifted', 'melted'], pic: null,
-    qc: { kind: 'letter', target: 'end-ted', others: ['end-ed', 'end-ing'], text: 'Which car is -ed with an extra beat, as in landed?', gist: 'Which has an extra beat?', script: "Say: 'Which car is -ed with an extra beat, as in landed?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'end-ted', others: ['end-ed', 'end-ing'], text: 'Which car makes landed?', gist: 'Which has an extra beat?' }, hunt: 'mohnuabs',
     note: 'After the sounds t or d, -ed adds a whole beat of its own: land-ed, rest-ed. The car with two dots above it is the extra-beat -ed. Clap the beats: land has one, landed has two.' },
   { n: 48, k: 'join', part: 'chunk', parts: [{ say: 'sun-set', asIn: 'sunset' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Two short words can be glued into one big word: sun and set make sunset. Read each short word, then glue them.',
     tiles: [], start: [], words: ['sunset', 'catfish', 'bathtub', 'bedbug', 'hotdog'], pic: null,
-    qc: { kind: 'letter', target: 'join', others: ['end-ing', 'end-s'], text: 'Which one shows two words joined, as in sunset?', gist: 'Which shows two words?', script: "Say: 'Which one shows two words joined, as in sunset?'" }, hunt: 'mohnuabe',
+    qc: { kind: 'letter', target: 'join', others: ['end-ing', 'end-s'], text: 'Which one is two words, like sunset?', gist: 'Which shows two words?' }, hunt: 'mohnuabe',
     note: 'A compound word is two short words glued together. Your child reads each short word (sun, set), then glues them: sunset. Clap the beats first: sun-set has two. Both little words are words your child already reads.' },
   { n: 49, k: 'beats', part: 'chunk', parts: [{ say: 'nap-kin', asIn: 'napkin' }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Clap the beats, split the word between the two middle consonants, read each chunk, then glue them: nap-kin.',
     tiles: [], start: [], words: ['napkin', 'rabbit', 'picnic', 'kitten', 'basket'], pic: null,
-    qc: { kind: 'letter', target: 'beats', others: ['join', 'end-ed'], text: 'Which one shows two beats, as in napkin?', gist: 'Which shows two beats?', script: "Say: 'Which one shows two beats, as in napkin?'" }, hunt: 'mohnuabe',
+    qc: { kind: 'letter', target: 'beats', others: ['join', 'end-ed'], text: 'Which one is two beats, like napkin?', gist: 'Which shows two beats?' }, hunt: 'mohnuabe',
     note: 'Big words are easier in chunks. Clap the beats first (nap-kin has two). Split between the two consonants in the middle: nap | kin. Read each chunk with its short vowel, then glue them. A chunk does not have to be a word on its own.' },
   { n: 50, k: 'endmix', part: 'mix', parts: [{ say: '-s -es -ing -ed', asIn: null }], noPictures: true, practice: [], hold: false, not: null,
     how: 'Find the base word and the ending, or clap the beats, split and glue: cats, boxes, jumping, jumped, landed, sunset, napkin.',
     tiles: [], start: [], words: ['cats', 'boxes', 'jumping', 'jumped', 'landed', 'sunset', 'napkin'], pic: null,
-    qc: { kind: 'letter', target: 'end-ing', others: ['end-ed', 'end-es'], text: 'Which car is the ending -ing, as in jumping?', gist: 'Which car is -ing?', script: "Say: 'Which car is the ending -ing, as in jumping?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'end-ing', others: ['end-ed', 'end-es'], text: 'Which car makes jumping?', gist: 'Which car is -ing?' }, hunt: 'mohnuabs',
     note: 'The mixed review: endings (-s, -es, -ing, -ed in its three ways) and bigger words (compound and two-beat). For an ending word, find the base word first, then the ending. For a bigger word, clap the beats, split, read each chunk, and glue.' },
   // ---- Silent E Summit (World 7, lessons 51 to 57): a long-vowel PATTERN is not a new sound, a new letter or a word part. The vowel says its name. `pattern` is the kind: 'open' (51: a vowel
   // at the end of a word), 'split' (52 to 56: a silent e jumps back over one consonant to the vowel) or 'mix' (57). `forms` lists what the card shows: a short word and its long partner (cap, cape) with how the
@@ -231,37 +231,37 @@ const TABLE = [
   { n: 51, k: 'open', pattern: 'open', forms: [{ say: 'eeee', asIn: 'me' }, { say: 'oooh', asIn: 'go' }, { say: 'iiiy', asIn: 'hi' }], practice: ['cry'], hold: false, not: null,
     how: 'A vowel at the end of a word says its name: me, go, hi. The letter y at the end of a short word says long i: my, by, fly.',
     tiles: ['ie/cry'], start: [], words: ['me', 'go', 'hi', 'fly'], pic: 'cry',
-    qc: { kind: 'letter', target: 'open', others: ['end-ing', 'end-s'], text: 'Which one has a vowel at the end, as in go?', gist: 'Which ends with a vowel?', script: "Say: 'Which one has a vowel at the end, as in go?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'open', others: ['end-ing', 'end-s'], text: 'Which one ends like go?', gist: 'Which ends with a vowel?' }, hunt: 'mohnuabs',
     note: 'This is a pattern, not a new sound. When a vowel is the last letter of a short word, it says its name: me, he, go, no, hi. The letter y at the end says long i: my, by, fly. Your child already knows some of these as heart words (he, me, go, my); now they learn why.' },
   { n: 52, k: 'a_e', pattern: 'split', forms: [{ say: 'aaay', asIn: 'cake', short: 'cap', long: 'cape' }], practice: ['cake', 'gate'], hold: false, not: null,
     how: 'The silent e makes the a say its name: cap becomes cape. The e makes no sound. It jumps back over one consonant to the a.',
     tiles: ['ae/cake', 'g/gate', 's/snake'], start: [], words: ['cape', 'game', 'lane', 'shade'], pic: 'cake',
-    qc: { kind: 'letter', target: 'a_e', others: ['open', 'end-ing'], text: 'Which one has the letter a and a silent e, as in cake?', gist: 'Which has a and silent e?', script: "Say: 'Which one has the letter a and a silent e, as in cake?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'a_e', others: ['open', 'end-ing'], text: 'Which one makes cake?', gist: 'Which has a and silent e?' }, hunt: 'mohnuabs',
     note: 'A pattern, not a new sound. Say cap, then cape. The silent e makes no sound, but it makes the a say its name. Show the jump: the e jumps back over the p to the a. Teach the short word and its partner together: cap and cape, man and mane.' },
   { n: 53, k: 'i_e', pattern: 'split', forms: [{ say: 'iiiy', asIn: 'kite', short: 'kit', long: 'kite' }], practice: ['kite'], hold: false, not: null,
     how: 'The silent e makes the i say its name: kit becomes kite. The e makes no sound. It jumps back over one consonant to the i.',
     tiles: ['ie/kite'], start: [], words: ['bike', 'hike', 'time', 'slide'], pic: 'kite',
-    qc: { kind: 'letter', target: 'i_e', others: ['a_e', 'open'], text: 'Which one has the letter i and a silent e, as in kite?', gist: 'Which has i and silent e?', script: "Say: 'Which one has the letter i and a silent e, as in kite?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'i_e', others: ['a_e', 'open'], text: 'Which one makes kite?', gist: 'Which has i and silent e?' }, hunt: 'mohnuabs',
     note: 'The same idea with i. Say kit, then kite. The silent e jumps back over the t to the i, and the i says its name. Try kit and kite, pin and pine, rid and ride.' },
   { n: 54, k: 'o_e', pattern: 'split', forms: [{ say: 'oooh', asIn: 'bone', short: 'hop', long: 'hope' }], practice: ['bone'], hold: false, not: null,
     how: 'The silent e makes the o say its name: hop becomes hope. The e makes no sound. It jumps back over one consonant to the o.',
     tiles: ['oe/bone'], start: [], words: ['hope', 'rope', 'home', 'stone'], pic: 'bone',
-    qc: { kind: 'letter', target: 'o_e', others: ['a_e', 'i_e'], text: 'Which one has the letter o and a silent e, as in hope?', gist: 'Which has o and silent e?', script: "Say: 'Which one has the letter o and a silent e, as in hope?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'o_e', others: ['a_e', 'i_e'], text: 'Which one makes hope?', gist: 'Which has o and silent e?' }, hunt: 'mohnuabs',
     note: 'The same idea with o. Say hop, then hope. The silent e jumps back over the p to the o, and the o says its name. Try hop and hope, rod and rode, not and note.' },
   { n: 55, k: 'u_e', pattern: 'split', forms: [{ say: 'yooo', asIn: 'cube', short: 'cub', long: 'cube' }, { say: 'oooo', asIn: 'tube', short: 'tub', long: 'tube' }], practice: ['cube', 'mule'], hold: false, not: null,
     how: 'The silent e makes the u say its name: cub becomes cube. The u has two long sounds: yoo as in cube, and oo as in tube. Try one, then the other, and pick the real word.',
     tiles: ['ue-you/cube', 'ue-you/mule'], start: [], words: ['cute', 'tube', 'flute', 'tune'], pic: 'cube',
-    qc: { kind: 'letter', target: 'u_e', others: ['o_e', 'i_e'], text: 'Which one has the letter u and a silent e, as in cube?', gist: 'Which has u and silent e?', script: "Say: 'Which one has the letter u and a silent e, as in cube?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'u_e', others: ['o_e', 'i_e'], text: 'Which one makes cube?', gist: 'Which has u and silent e?' }, hunt: 'mohnuabs',
     note: 'The long u has two sounds. In cube and cute it says yoo. In tube and flute it says oo. If a word does not sound right one way, try the other, and let your child pick the real word. Say cub, then cube; tub, then tube.' },
   { n: 56, k: 'e_e', pattern: 'split', forms: [{ say: 'eeee', asIn: 'eve', short: 'pet', long: 'pete' }], noPictures: true, practice: [], hold: false, not: null,
-    how: 'The silent e makes the first e say its name: them becomes theme. This pattern is rare. The e at the end makes no sound.',
+    how: 'The silent e makes the first e say its name, as in eve. This pattern is rare. The e at the end makes no sound.',
     tiles: [], start: [], words: ['eve', 'pete', 'theme'], pic: null,
-    qc: { kind: 'letter', target: 'e_e', others: ['u_e', 'a_e'], text: 'Which one has two e letters, as in theme?', gist: 'Which has two e letters?', script: "Say: 'Which one has two e letters, as in theme?'" }, hunt: 'mohnuabs',
-    note: 'This pattern is rare: only a few words use it (eve, Pete, theme). It works like the others: the silent e makes the first e say its name. Say them, then theme.' },
+    qc: { kind: 'letter', target: 'e_e', others: ['u_e', 'a_e'], text: 'Which one makes theme?', gist: 'Which has two e letters?' }, hunt: 'mohnuabs',
+    note: 'This pattern is rare: only a few words use it (eve, Pete, theme). It works like the others: the silent e makes the first e say its name. Say pet, then Pete.' },
   { n: 57, k: 'semix', pattern: 'mix', forms: [{ say: 'aaay iiiy oooh yooo', asIn: null }], practice: [], hold: false, not: null,
     how: 'Short vowel, or long vowel with a silent e? Say the word and listen: cap, cape; kit, kite; hop, hope; cub, cube.',
     tiles: ['ae/cake', 'ie/kite', 'oe/bone', 'ue-you/cube'], start: [], words: ['cape', 'kite', 'hope', 'cube', 'theme', 'fly'], pic: null,
-    qc: { kind: 'letter', target: 'o_e', others: ['i_e', 'u_e'], text: 'Which one has the letter o and a silent e, as in hope?', gist: 'Which has o and silent e?', script: "Say: 'Which one has the letter o and a silent e, as in hope?'" }, hunt: 'mohnuabs',
+    qc: { kind: 'letter', target: 'o_e', others: ['i_e', 'u_e'], text: 'Which one makes hope?', gist: 'Which has o and silent e?' }, hunt: 'mohnuabs',
     note: 'The mixed review: every pattern together, with its short-vowel partner. Say the word, then ask whether the vowel says its name. English words do not end in v, so have, give and live get an e that does not change the vowel.' },
 ];
 
@@ -276,7 +276,7 @@ const HEART = [
   { n: 4, w: 'is', parts: P('i', ['s']), tricky: 'The letter s says "z" here.', phrase: 'Sis is Sam', find: ['Sam', 'am'] },
   { n: 6, w: 'the', parts: P('th', ['e']), tricky: 'The letter e says "uh" here.', phrase: 'the map', find: ['map', 'sit'] },
   { n: 10, w: 'to', parts: P('t', ['o']), tricky: 'The letter o says "oo" here.', phrase: 'to Dad', find: ['dad', 'map'] },
-  { n: 18, w: 'he', parts: P('h', ['e']), tricky: END, phrase: 'he is a hen', find: ['bed', 'pen'] },
+  { n: 18, w: 'he', parts: P('h', ['e']), tricky: END, phrase: 'he is Ben', find: ['bed', 'pen'] },
   { n: 18, w: 'me', parts: P('m', ['e']), tricky: END, phrase: 'Ben and me', find: ['red', 'tin'] },
   { n: 19, w: 'be', parts: P('b', ['e']), tricky: END, phrase: 'be big', find: ['pen', 'tip'] },
   { n: 19, w: 'go', parts: P('g', ['o']), tricky: END, phrase: 'go to bed', find: ['jet', 'bad'] },
@@ -291,7 +291,7 @@ const HEART = [
   { n: 24, w: 'said', parts: P('s', ['ai'], 'd'), tricky: 'The letters ai say short e here.', phrase: 'Dad said yes', find: ['six', 'mix'] },
   { n: 24, w: 'do', parts: P('d', ['o']), tricky: 'The letter o says "oo" here.', phrase: 'do not mix', find: ['box', 'fox'] },
   { n: 25, w: 'does', parts: P('d', ['oe'], ['s']), tricky: 'The letters oe say short u and the letter s says "z" here.', phrase: 'he does a quiz', find: ['quiz', 'quit'] },
-  { n: 25, w: 'are', parts: P(['are']), tricky: 'The whole word is tricky. Say it as one piece.', phrase: 'you are a queen', find: ['quit', 'zip'] },
+  { n: 25, w: 'are', parts: P(['are']), tricky: 'The whole word is tricky. Say it as one piece.', phrase: 'you are wet', find: ['quit', 'zip'] },
   // World 4: she (26), they (28); what and where both wait for wh, so they come at 31
   { n: 26, w: 'she', parts: P('sh', ['e']), tricky: END, phrase: 'she is a hen', find: ['shop', 'shed'] },
   { n: 28, w: 'they', parts: P('th', ['ey']), tricky: 'The letters ey say long a here.', phrase: 'they can go', find: ['then', 'thin'] },
@@ -310,7 +310,7 @@ const POOL_ADD = [
   ['c-k/cat', ['g']], ['ie/kite', ['g']], ['or/corn', ['g']], ['r/robot', ['l']], ['v/volcano', ['f']], ['w/worm', []], ['y/yarn', ['i']], ['u/umbrella', []],
   ['o/octopus', ['a']], ['z/zebra', ['s']], ['ch/chair', ['t', 's', 'sh']], ['ch/cheese', ['t', 's', 'sh']], ['ch/chick', ['t', 's', 'sh']],
 ];
-const AVOID = { egg: ['a', 'i'], nest: ['m'], nut: ['m'], nose: ['m'], jet: ['d'], van: ['f'], vest: ['f'], camel: ['g'], candy: ['g'], king: ['g'], koala: ['g'], rabbit: ['l'], rocket: ['l'],
+const AVOID = { egg: ['a', 'i'], nest: ['m'], nut: ['m'], nose: ['m'], jet: ['d', 'p', 'a'], van: ['f'], vest: ['f'], camel: ['g'], candy: ['g'], king: ['g'], koala: ['g'], rabbit: ['l'], rocket: ['l'],
   // phase B: c/k is a lesson of its own, so the g and qu words stay out of its rounds; r keeps w words out of its rounds
   goat: ['c'], gate: ['c'], queen: ['c'], worm: ['r'], wagon: ['r'], window: ['r'] };
 
@@ -394,6 +394,9 @@ const INTRO_PAT_QUIET = { open: 'Your grown-up will say it.', split: 'Your grown
 const have = new Set(c.gameDistractors.map((w) => w.word));
 for (const [t, avoid] of POOL_ADD) { const w = tile(...t.split('/')); if (!have.has(w.word)) { c.gameDistractors.push(avoid.length ? { ...w, avoid } : w); have.add(w.word); } }
 const ALL_AVOID = { ...Object.fromEntries(POOL_ADD.map(([t, a]) => [t.split('/')[1], a])), ...AVOID };
+// a long vowel inside a picture word would make a second right card for that vowel (gate has aaay too)
+const LONG_IN = { a_e: ['baby', 'table', 'volcano', 'gate', 'cake', 'snake', 'train', 'rain'], i_e: ['tiger', 'kite', 'spider'], open: ['tiger', 'kite', 'spider', 'baby'], o_e: ['nose', 'robot', 'goat', 'window', 'volcano', 'bone', 'yoyo', 'snow', 'boat'], u_e: ['cube', 'mule'] };
+for (const w of c.gameDistractors) { const more = Object.keys(LONG_IN).filter((k) => LONG_IN[k].includes(w.word)); if (more.length) w.avoid = [...new Set([...(w.avoid || []), ...more])]; }
 for (const w of c.gameDistractors) { const a = ALL_AVOID[w.word]; if (a && a.length) w.avoid = [...new Set([...(w.avoid || []), ...a])]; }
 
 
@@ -418,28 +421,28 @@ for (const e of TABLE.filter((t) => t.n <= lastLesson)) {
   const picOnly = e.pic && (e.sayOnly || (e.n >= 7 && !isReadable(e.pic, taughtNow)));
   const sayingSounds = [...e.words.map((w) => ({ word: w, emoji: null, showLetters: true })), ...(e.pic ? [{ ...pickPicture(e.pic), showLetters: false, ...(picOnly ? { sayOnly: true } : {}) }] : [])];
   const asInTail = e.asIn ? [{ tts: `as in ${e.asIn}.` }] : [];
-  const qTail = e.asIn ? [{ tts: `as in ${e.asIn}?` }] : [];
+  const qTail = e.asIn && e.qc.kind !== 'picture' ? [{ tts: `as in ${e.asIn}?` }] : [];
   let options;
   if (e.qc.kind === 'letter') options = [e.qc.target || e.k, ...e.qc.others].map((g, i) => ({ glyph: g, correct: i === 0 }));
   else {
     options = [{ ...pickPicture(e.qc.word), correct: true }, ...e.qc.others.map((w) => { const t = c.gameDistractors.find((x) => x.word === w); if (!t) throw new Error('no pool word ' + w); return { word: t.word, image: t.image, correct: false }; })];
   }
-  const ask = e.qc.kind === 'letter' ? 'Which letter says' : 'Which picture starts with';
+  const ask = e.qc.kind === 'letter' ? ((e.qc.target || e.k).length > 1 || e.k === 'q' ? 'Which letters say' : 'Which letter says') : 'Which picture starts with';
   const quiet = e.qc.kind === 'letter' ? 'Listen to your grown-up. Then touch the letter.' : 'Listen. Touch the one that starts the same.';
   const qp = e.part ? (() => { const q = 'Listen to your grown-up. Then touch the car.';
-    return { prompt: [{ tts: 'Which car is the right one?' }], promptQuiet: [{ tts: q }], promptText: e.qc.text, promptTextQuiet: q, gist: e.qc.gist, script: e.qc.script + " Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together." }; })() : null;
+    return { prompt: [{ tts: 'Which car is the right one?' }], promptQuiet: [{ tts: q }], promptText: e.qc.text, promptTextQuiet: q, gist: e.qc.gist, ask: e.qc.text }; })() : null;
   const qpat = e.pattern ? (() => { const q = 'Listen to your grown-up. Then touch the card.';
-    return { prompt: [{ tts: 'Which one is the right one?' }], promptQuiet: [{ tts: q }], promptText: e.qc.text, promptTextQuiet: q, gist: e.qc.gist, script: e.qc.script + " Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together." }; })() : null;
+    return { prompt: [{ tts: 'Which one is the right one?' }], promptQuiet: [{ tts: q }], promptText: e.qc.text, promptTextQuiet: q, gist: e.qc.gist, ask: e.qc.text }; })() : null;
   const qb = e.blend ? (() => { const t = e.blend.find((b) => b.g === (e.qc.target || e.k)) || e.blend[0], q = 'Listen to your grown-up. Then touch the letters.'; const text = e.qc.text || `Which letters say ${t.say} as in ${t.asIn}?`;
-    return { prompt: [{ tts: 'Which letters make the blend?' }], promptQuiet: [{ tts: q }], promptText: text, promptTextQuiet: q, gist: fitG(e.qc.text ? 'Which is at the end of lamp?' : `Which says ${t.say}?`, `Ask: ${t.say}?`), script: e.qc.text ? "Say: 'Which letters are at the end of lamp?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly." : `Say: 'Which letters say ${t.say} as in ${t.asIn}?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.` }; })() : null;
+    return { prompt: [{ tts: 'Which letters make the blend?' }], promptQuiet: [{ tts: q }], promptText: text, promptTextQuiet: q, gist: fitG(e.qc.text ? 'Which is at the end of lamp?' : `Which says ${t.say}?`, `Ask: ${t.say}?`), ask: text }; })() : null;
   c.lessons.push({
-    number: e.n, sound: e.k, ...(e.blend ? { blend: true } : {}), ...(e.part ? { part: e.part } : {}), ...(e.pattern ? { pattern: e.pattern } : {}), review: e.n >= 3 ? [c.lessons[e.n - 3].sound, c.lessons[e.n - 2].sound] : [],
+    number: e.n, sound: e.k, ...(e.blend ? { blend: true } : {}), ...(e.part ? { part: e.part } : {}), ...(e.pattern ? { pattern: e.pattern } : {}), review: [],
     intro: e.pattern ? [{ tts: INTRO_PAT[e.pattern] }] : e.part ? [{ tts: INTRO[e.part] }] : e.blend ? [{ tts: 'Today we learn a new blend.' }] : [{ tts: 'Today we learn a new sound:' }, { clip: e.k }, ...asInTail],
     introQuiet: e.pattern ? [{ tts: `${INTRO_PAT[e.pattern]} ${INTRO_PAT_QUIET[e.pattern]}` }] : e.part ? [{ tts: `${INTRO[e.part]} ${INTRO_QUIET[e.part]}` }] : e.blend ? [{ tts: 'Today we learn a new blend. Your grown-up will say it.' }] : QUIET,
     sayingSounds,
     quickCheck: e.pattern ? { ...qpat, kind: 'letter', options } : e.part ? { ...qp, kind: 'letter', options } : e.blend ? { ...qb, kind: 'letter', options } : {
       prompt: [{ tts: ask }, { clip: e.k }, ...qTail], promptQuiet: [{ tts: quiet }],
-      promptText: `${ask} ${phrase(e)}?`, promptTextQuiet: quiet, kind: e.qc.kind, options,
+      promptText: `${ask} ${e.qc.kind === 'picture' ? e.say : phrase(e)}?`, promptTextQuiet: quiet, kind: e.qc.kind, options,
     },
   });
   // Distractor letters for the two games, visually unlike the target.
@@ -516,7 +519,7 @@ const CHAINS = {
   38: [['lack', 'black'], ['cap', 'clap'], ['lip', 'flip'], ['lag', 'flag'], ['lock', 'block']],
   39: [['pan', 'plan'], ['pug', 'plug'], ['pot', 'plot'], ['lad', 'glad']],
   40: [['rip', 'trip'], ['cab', 'crab'], ['rush', 'brush'], ['rag', 'brag'], ['rib', 'crib']],
-  41: [['rip', 'drip'], ['fog', 'frog'], ['rum', 'drum'], ['gin', 'grin'], ['rub', 'grub']],
+  41: [['rip', 'drip'], ['fog', 'frog'], ['rum', 'drum'], ['rub', 'grub']],
   42: [['rust', 'crust'], ['pant', 'plant'], ['band', 'bland'], ['sand', 'stand'], ['lump', 'plump'], ['camp', 'cramp'], ['last', 'blast']],
 };
 const KNOWN = new Set([...WORD_LIST, ...WORD_BANK, ...DOCKS_BANK]);
@@ -563,9 +566,9 @@ const SPLITS = {
 const MAGIC = {
   52: [['cap', 'cape'], ['tap', 'tape'], ['mad', 'made'], ['man', 'mane'], ['hat', 'hate'], ['can', 'cane']],
   53: [['kit', 'kite'], ['pin', 'pine'], ['bit', 'bite'], ['rid', 'ride'], ['dim', 'dime'], ['fin', 'fine']],
-  54: [['hop', 'hope'], ['rod', 'rode'], ['not', 'note'], ['cod', 'code'], ['rob', 'robe'], ['slop', 'slope']],
-  55: [['cub', 'cube'], ['cut', 'cute'], ['tub', 'tube'], ['mut', 'mute'], ['plum', 'plume'], ['dun', 'dune']],
-  56: [['them', 'theme'], ['pet', 'pete'], ['kit', 'kite'], ['hop', 'hope']],
+  54: [['hop', 'hope'], ['rod', 'rode'], ['not', 'note'], ['slop', 'slope']],
+  55: [['cub', 'cube'], ['cut', 'cute'], ['tub', 'tube'], ['plum', 'plume']],
+  56: [['pet', 'pete'], ['cap', 'cape'], ['kit', 'kite'], ['hop', 'hope']],
   57: [['cap', 'cape'], ['kit', 'kite'], ['hop', 'hope'], ['cub', 'cube'], ['pin', 'pine'], ['tub', 'tube']],
 };
 const MAGIC_DECOYS = [...'jkvwxzy'];
@@ -662,7 +665,7 @@ const CONTRAST = [
     pairs: [['map', 'nap'], ['am', 'an']] },
   { id: 'x2', after: 12, pair: ['h', 'a'], check: ['h', 'a', 's'], hint: "Breathe it out, like fogging a mirror: h-. No 'huh.'",
     line: "Easy to miss: the breath sound h-. Hat starts with h-, at does not. Let's listen closely.", end: 'Great listening! Your child can hear when a word starts with h- and when it does not.',
-    sides: [{ sign: ['h'], letters: ['h'], words: ['hat', 'hit', 'ham', 'hop', 'hot', 'him'], byVariant: { a: ['hat', 'ham', 'hand'], o: ['hot', 'hop'], i: ['hit', 'him'] } },
+    sides: [{ sign: ['h'], letters: ['h'], words: ['hat', 'hit', 'ham', 'hop', 'hot', 'him', 'hand'], byVariant: { a: ['hat', 'ham', 'hand'], o: ['hot', 'hop'], i: ['hit', 'him'] } },
       { sign: ['a'], letters: ['a', 'o', 'i'], words: ['at', 'am', 'an', 'and', 'on', 'odd', 'it', 'in', 'if'], variants: [{ sign: ['a'], letters: ['a'], words: ['at', 'am', 'an', 'and'] }, { sign: ['o'], letters: ['o'], words: ['on', 'odd'] }, { sign: ['i'], letters: ['i'], words: ['it', 'in', 'if'] }] }],
     pairs: [['hat', 'at'], ['hot', 'on'], ['hit', 'it'], ['hand', 'and']] },
   { id: 'x3', after: 14, pair: ['c', 'g'], check: ['g', 'c', 'm'],
@@ -705,13 +708,13 @@ const CONTRAST = [
   { id: 'x13', after: 43, mode: 'says', pair: [], check: ['end-s', 'sh', 'ch'], hint: 'Touch your throat: sss has no buzz, zzz buzzes.',
     line: "Easy to mix up: the ending -s says sss in cats and zzz in dogs. Let's listen closely.", end: 'Great listening! Your child can hear when the ending -s says sss and when it says zzz.',
     tunnelLine: 'Your child reads the word on the car and listens to the end of it. Quiet sss: cats, maps. Buzzing zzz: dogs, bugs. Touch your throat to feel the difference.',
-    qc: { text: 'Which car is the ending -s, as in cats?', gist: 'Which car is -s?', script: "Say: 'Which car is the ending -s, as in cats?'" },
+    qc: { text: 'Which car makes cats?', gist: 'Which car is -s?' },
     sides: [{ signText: 'sss', letters: [], says: ['sss'], words: ['cats', 'maps', 'hats', 'cups', 'ducks', 'lips'] }, { signText: 'zzz', letters: [], says: ['zzz'], words: ['dogs', 'bugs', 'pens', 'beds', 'tubs', 'hens'] }],
     pairs: [['cat', 'cats'], ['dog', 'dogs'], ['map', 'maps'], ['bug', 'bugs']] },
   { id: 'x14', after: 47, mode: 'says', pair: [], check: ['end-ted', 'end-ed', 'end-s'], hint: 'Clap the beats: jumped has one, landed has two.',
     line: "Easy to mix up: the ending -ed. Jumped and filled have one beat, landed has an extra beat. Let's listen closely.", end: 'Great listening! Your child can hear when -ed is one beat (jumped, filled) and when it adds an extra beat (landed).',
     tunnelLine: 'Your child reads the word on the car and claps its beats. One beat: jumped, filled. Two beats, with -ed an extra beat of its own: landed, rested.',
-    qc: { text: 'Which car is -ed with an extra beat, as in landed?', gist: 'Which has an extra beat?', script: "Say: 'Which car is -ed with an extra beat, as in landed?'" },
+    qc: { text: 'Which car makes landed?', gist: 'Which has an extra beat?' },
     sides: [{ signText: 'one beat', letters: [], says: ['t-', 'd-'], words: ['jumped', 'picked', 'kicked', 'filled', 'spilled', 'helped'] }, { signText: 'extra beat', letters: [], says: ['id-'], words: ['landed', 'rested', 'lifted', 'melted', 'hunted', 'handed'] }],
     pairs: [['jump', 'jumped'], ['land', 'landed'], ['rest', 'rested'], ['fill', 'filled']] },
   // Silent E Summit: short against long vowels, the same word with and without a silent e (cap / cape, kit / kite, hop / hope, cub / cube). mode 'says': the tunnels are marked
@@ -719,7 +722,7 @@ const CONTRAST = [
   { id: 'x15', after: 55, mode: 'says', pair: [], check: ['a_e', 'i_e', 'o_e'], hint: 'Listen to the vowel: does it say its name (cape) or its short sound (cap)?',
     line: "Easy to mix up: a short vowel and a long vowel. Cap has a short a, cape has a silent e and the a says its name. Let's listen closely.", end: 'Great listening! Your child can hear when a vowel says its short sound (cap) and when a silent e makes it say its name (cape).',
     tunnelLine: 'Your child reads the word on the car and listens to the vowel. Short vowel: cap, kit, hop, cub. Long vowel, with a silent e: cape, kite, hope, cube.',
-    qc: { text: 'Which one has the letter a and a silent e, as in cape?', gist: 'Which has a and silent e?', script: "Say: 'Which one has the letter a and a silent e, as in cape?'" },
+    qc: { text: 'Which one makes cape?', gist: 'Which has a and silent e?' },
     sides: [{ signText: 'short', letters: [], says: ['short'], words: ['cap', 'kit', 'hop', 'cub', 'tap', 'pin'] }, { signText: 'long', letters: [], says: ['long'], words: ['cape', 'kite', 'hope', 'cube', 'tape', 'pine'] }],
     pairs: [['cap', 'cape'], ['kit', 'kite'], ['hop', 'hope'], ['cub', 'cube'], ['tap', 'tape'], ['pin', 'pine']] },
 ];
@@ -735,7 +738,7 @@ for (const x of CONTRAST) {
   for (const [a, b] of x.pairs) if (![a, b].every((w, i) => readableAt(w, taught) && (x.mode === 'says' || first(x.sides[i], w) || inSide(x.sides[i], w)))) throw new Error(`${x.id}: pair ${a}/${b} is not decodable or sits in the wrong tunnel`);
   for (const k of [...x.pair, ...x.check]) if (!taught.has(k) && !ORDER_SOUNDS.slice(0, x.after).includes(k)) throw new Error(`${x.id}: ${k} is not taught yet`);
   const [key, mate, other] = x.check;
-  const ask = 'Which letter says', quiet = 'Listen to your grown-up. Then touch the letter.';
+  const ask = key.length > 1 ? 'Which letters say' : 'Which letter says', quiet = 'Listen to your grown-up. Then touch the letter.';
   const sk = c.sounds[key], tail = sk.asIn ? [{ tts: `as in ${sk.asIn}.` }] : [];
   const says = x.mode === 'says'; // World 6 and 7: the Ticket Check asks for a car or a card, not a letter sound
   const pairs = x.pairs.map(([a, b]) => { const ia = tileFor(a), ib = tileFor(b); return { a, b, ...(ia && ib ? { images: { [a]: ia, [b]: ib } } : {}) }; });
@@ -744,13 +747,18 @@ for (const x of CONTRAST) {
   contrastStops.push({ id: x.id, kind: 'contrast', title: 'Tricky Sounds', after: x.after, pair: x.pair, sides: x.sides, pairs, ...(x.whichLetters ? { whichLetters: x.whichLetters } : {}), ...(x.mode === 'ends' || says ? { mode: x.mode } : {}), ...(x.hint ? { hint: x.hint } : {}), ...(x.tunnelLine ? { tunnelLine: x.tunnelLine } : {}),
     line: x.line || `Two sounds that are easy to mix up: ${A[0]} and ${A[1]}. Let's listen closely.`,
     end: x.end || `Great listening! Your child can tell ${A[0]} from ${A[1]}.`,
-    quickCheck: says ? { prompt: [{ tts: x.after >= 51 ? 'Which one is the right one?' : 'Which car is the right one?' }], promptQuiet: [{ tts: quietCar }], promptText: x.qc.text, promptTextQuiet: quietCar, gist: x.qc.gist, script: x.qc.script + ' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its ' + (x.after >= 51 ? 'letters' : 'parts') + ' together.', kind: 'letter', options: [key, mate, other].map((g, i) => ({ glyph: g, correct: i === 0 })) }
+    quickCheck: says ? { prompt: [{ tts: x.after >= 51 ? 'Which one is the right one?' : 'Which car is the right one?' }], promptQuiet: [{ tts: quietCar }], promptText: x.qc.text, promptTextQuiet: quietCar, gist: x.qc.gist, ask: x.qc.text, kind: 'letter', options: [key, mate, other].map((g, i) => ({ glyph: g, correct: i === 0 })) }
       : { prompt: [{ tts: ask }, { clip: key }, ...tail], promptQuiet: [{ tts: quiet }], promptText: `${ask} ${say2(key)}?`, promptTextQuiet: quiet, kind: 'letter', options: [key, mate, other].map((g, i) => ({ glyph: g, correct: i === 0 })) },
     plan: says ? [{ task: 'tunnels' }, { task: 'which' }, { task: 'check', lesson: x.after }] : [{ task: 'tunnels' }, { task: 'which' }, { task: 'signals', lesson: x.after, pair: x.pair }, { task: 'check', lesson: x.after }] });
 }
 // On the line a Tricky Sounds stop comes before the Review Stop that follows the same lesson (a world still ends with its Review Stop).
 c.checkpoints.splice(c.checkpoints.findIndex((k) => k.kind === 'review'), 0, ...contrastStops);
 
+// Letter Review is cumulative: the sounds taught 1, 2, 4 and 9 lessons ago, oldest first, so each sound comes back at growing gaps.
+for (const L of c.lessons) {
+  const newest = c.lessons.slice(0, L.number - 1).reverse().filter((x) => !['mix', 'endmix', 'semix'].includes(x.sound)); // a mixed lesson teaches nothing of its own
+  L.review = [9, 4, 2, 1].filter((back) => back <= newest.length).map((back) => newest[back - 1].sound);
+}
 c.games.board = { say: 'Find the sound in the word.' };
 // "How to make this sound" for the Watch My Mouth step (docs/CURRICULUM.md section 5 and the unit notes in section 11): lips, teeth,
 // tongue and whether the voice is on, in one to three short sentences. `voice` is shown as a small badge beside the text.
@@ -814,7 +822,7 @@ const MOUTH = {
   i_e: { voice: true, text: 'Say kit, then kite: the mouth opens wide, then glides up to a smile (iiiy). The e is silent. Voice on.' },
   o_e: { voice: true, text: 'Say hop: your mouth opens wide. Say hope: your lips start round and stay round (oooh). The e makes no sound. Voice on.' },
   u_e: { voice: true, text: 'Say cub, then cube: the lips glide from a smile to round (yooo). Tube stays round (oooo). Voice on.' },
-  e_e: { voice: true, text: 'Say them, then theme: your mouth smiles wide and stays there (eeee). The last e makes no sound. Voice on.' },
+  e_e: { voice: true, text: 'Say pet, then Pete: your mouth smiles wide and stays there (eeee). The last e makes no sound. Voice on.' },
   semix: { voice: true, text: 'Say each word and listen to the vowel: short, or its name? Voice on.' },
 };
 for (const [k, m] of Object.entries(MOUTH)) if (c.sounds[k]) c.sounds[k].mouth = m;
@@ -876,6 +884,21 @@ for (const k of c.checkpoints) { const l = c.lessons.find((x) => x.number === k.
 
 // Wording passes over the hand-made part (sound a, lessons 1 to 3): the grown-up's stretched vowel, hyphenated grown-up.
 if (c.sounds.a) { c.sounds.a.sayItLike = 'aaa'; c.sounds.a.howTo = c.sounds.a.howTo.replace(/Say a as in/, 'Say aaa as in').replace('Open your mouth wide, as if about to bite an apple.', 'Open wide, as if to bite an apple.'); }
+// The word a child reads aloud in Ticket Check (`checkWord`): it uses today's sound, every letter is taught, and it is nowhere else in the lesson, so it is read and not remembered.
+// Where no such word exists (the first lessons, the rarest patterns) there is none, and the check uses one of the practiced words.
+const WJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/words-decodable.json'), 'utf8')), WORDLIST = [...new Set([...WJ.words, ...(WJ.blendWords || []), ...(WJ.endingWords || []), ...(WJ.patternWords || [])])];
+const NOT_FOR_CHECK = /an[gk]|^(tim|steve|sam|pete|ben|whim|fed|ma|mama|sis|sap|sass|mitt|tam|cam|tad|cop|hag|nag|fib|lass|gob|sod|con|sob|cot|rut|jot|jut|yap|vat|wag|thud|chum|pox|vim|sup|hem|hut|zit|zed|kid|yen|yam|nit|nip|tit|pip|pap|rum|gun|kill|hell|sexy|sex|lip|lips)$/; // a before ng or nk, and words a young child may not know or a grown-up may not want
+for (const L of c.lessons) {
+  delete L.checkWord;
+  const key = L.sound, s = c.sounds[key], taught = lettersOfSounds(ORDER_NOW.slice(0, L.number)), pairs = s.blend ? s.pairs.map((p) => p.g) : null;
+  const seen = new Set(JSON.stringify([L, (L.heart || []).map((w) => c.heartWords[w]), L.board || (L.middle.includes('board') ? boardWords(ORDER_NOW, L.number, 6) : [])]).toLowerCase().match(/[a-z]+/g));
+  const has = (w) => (pairs ? blendPairsIn(w).some((p) => pairs.includes(p)) : s.part ? (key === 'endmix' ? PARTS.has(w) : (PARTS.get(w) || {}).key === key) : s.pattern ? (key === 'semix' ? (patternOf(w) || {}).e != null : (patternOf(w) || {}).key === key) : letterUnits(w, taught).some((u) => soundOfLetter(u) === key));
+  // A lesson with two or more versions (st and ft; jumped and filled): the first question asks one, so the word uses another.
+  const fits = WORDLIST.filter((x) => x.length > 1 && !NOT_FOR_CHECK.test(x) && !seen.has(x) && !c.heartWords[x] && has(x) && isReadablePatterns(x, taught));
+  const first = L.quickCheck.options.find((o) => o.correct) || {}, eg = ((L.quickCheck.ask || '').match(/(?:makes|like) (\w+)/) || [])[1];
+  const w = fits.find((x) => (pairs ? !blendPairsIn(x).includes(first.glyph) : eg && endingSay(eg) ? endingSay(x) !== endingSay(eg) : true)) || fits[0];
+  if (w) L.checkWord = w;
+}
 fs.writeFileSync(FILE, JSON.stringify(c, null, 2).replace(/grown up\b/g, 'grown-up').replace(/\ba as in apple/g, 'aaa as in apple') + '\n');
 
 // The precache list in sw.js: every tile curriculum.json uses.

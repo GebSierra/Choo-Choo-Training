@@ -1,4 +1,7 @@
+import { mouthScript } from '../../coach.js';
 import { h, animate, icon } from '../../dom.js';
+import { glyphSvg } from '../../glyphs.js';
+import { accentOf } from '../../theme.js';
 import { grownupSvg } from '../../art/grownup.js';
 import { sayPrompt, saySound, sayLine, clipReady } from '../../components/say-sound.js';
 import { timers } from '../../components/game-kit.js';
@@ -9,7 +12,6 @@ import { richText } from '../../letters.js';
 // instruction, the sound as a recording (or the prompt "Say: mmm" when there is none), and an optional "How to make this sound"
 // panel (lips, teeth, tongue, voice on or off). The phone's voice never says the sound: its only words here are "Watch your
 // grown-up's mouth." for the child.
-export const MOUTH_SCRIPT = 'It helps your child to see someone else make the sound. Put a finger at the side of your mouth (this draws their eyes to your mouth) and ask your child to look at your mouth. Make the sound, then have them say it after you.';
 
 export function build(env) {
   const { sound, speech, refresh } = env;
@@ -19,7 +21,7 @@ export function build(env) {
   let gen = 0;
   const stale = (g) => () => g !== gen;
 
-  const art = h('div', { class: 'mouth-art' }, grownupSvg());
+  const art = h('div', { class: 'mouth-art' }, grownupSvg(key), sound.blend || sound.part || sound.pattern ? null : h('span', { class: 'mouth-letter' }, ...spellings(sound).map((ch) => glyphSvg(ch, { color: accentOf(sound.glyph), label: 'letter' }))));
   const hear = h('button', { class: 'btn small ghost px-hear', type: 'button', 'aria-label': 'Hear the sound', onclick: () => saySound(env, key, prompt, { stale: stale(gen), play: true }) }, icon('speaker', 22), h('span', { class: 'px-hear-label' }, 'Hear it'));
 
   // "How to make this sound": a small panel under the buttons, closed until asked for.
@@ -48,8 +50,7 @@ export function build(env) {
   return {
     el,
     parts: () => [{ tts: "Watch your grown-up's mouth." }, { clip: key }],
-    script: () => MOUTH_SCRIPT,
-    gist: () => 'Finger at mouth. Say it.',
+    script: () => mouthScript(sound),
     again: () => { gen++; prompt.hide(); saySound(env, key, prompt, { stale: stale(gen) }); },
     cleanup: () => { gen++; T.clear(); },
   };

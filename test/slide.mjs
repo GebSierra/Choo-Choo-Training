@@ -111,11 +111,11 @@ export async function pictureWordSlideChecks({ browser, url, ok, vp, shot, lesso
   const { ctx, page, errors, lesson } = await open(browser, url, vp, lessonNo, 'sounds');
   const pics = lesson.sayingSounds.filter((w) => !w.showLetters);
   const first = lesson.sayingSounds.findIndex((w) => !w.showLetters);
-  for (let i = 0; i < first; i++) await page.click('.btn.ghost.small');
+  for (let i = 0; i < first; i++) await page.click('.btn.next');
   ok((await page.locator('.slide-band').count()) === 0 && (await page.locator('.glyph-letter').count()) === 0, `${vp.name}: a picture word shows no letters before the tap`);
   for (let w = 0; w < pics.length; w++) {
     const tag = `${vp.name} picture word "${pics[w].word}"`;
-    if (w > 0) { await page.click('.btn.ghost.small'); await page.waitForTimeout(500); }
+    if (w > 0) { await page.click('.btn.next'); await page.waitForTimeout(500); }
     await page.touchscreen.tap(...(await page.locator('.sounds-stage .pic-frame').boundingBox().then((b) => [b.x + b.width / 2, b.y + b.height / 2])));
     await page.waitForSelector('.slide-band');
     await page.waitForTimeout(600);

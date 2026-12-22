@@ -6,7 +6,7 @@ import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
 import { ROOT, startServer, loadPlaywright, launch, newPage, SEEN, doneThrough } from './lib.mjs';
 import { tasksFor } from '../js/lessons.js';
-import { MOUTH_SCRIPT } from '../js/screens/tasks/mouth.js';
+import { mouthScript, scriptRows, spokenRows } from '../js/coach.js';
 import { isIsolated } from './check-content.mjs';
 
 const CUR = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curriculum.json'), 'utf8'));
@@ -36,7 +36,7 @@ ok(!/Word Cars|Sound Story/.test(read('js/lessons.js')) && !fs.existsSync(path.j
 // ---- 2. every sound has its "How to make this sound" text ----
 for (const [k, s] of Object.entries(CUR.sounds)) ok(s.mouth && typeof s.mouth.text === 'string' && s.mouth.text.length > 10 && (typeof s.mouth.voice === 'boolean' || (s.mouth.voice === null && /^end-/.test(k))), `sound ${k} has Watch My Mouth text and a voice flag`);
 ok(CUR.sounds.m.mouth.text === 'Lips together. Hum through your nose. Voice on.', 'm: "Lips together. Hum through your nose. Voice on."');
-ok(MOUTH_SCRIPT === 'It helps your child to see someone else make the sound. Put a finger at the side of your mouth (this draws their eyes to your mouth) and ask your child to look at your mouth. Make the sound, then have them say it after you.', 'the Watch My Mouth script is the owner\'s text');
+ok(scriptRows(mouthScript(CUR.sounds.m)).map((r) => r.label).join() === 'My turn,Together,Your turn,If missed,Together,Your turn', 'the Watch My Mouth script goes My turn, Together, Your turn, and has a correction');
 
 // ---- 3. no outside YouTube link anywhere in the app ----
 {
@@ -78,16 +78,15 @@ for (const L of CUR.lessons) {
   const panel = await page.locator('.mouth-how').innerText();
   ok(await page.locator('.mouth-how').isVisible() && panel.includes(mouth.text) && (mouth.voice === null ? !/Voice o/.test(panel) : panel.includes(mouth.voice ? 'Voice on' : 'Voice off')), `lesson ${L.number}: the panel shows "${mouth.text}"`);
   ok(await page.evaluate(() => { const r = document.querySelector('.mouth-how').getBoundingClientRect(), n = document.querySelector('.btn.next').getBoundingClientRect(); return r.bottom <= n.top && r.right <= innerWidth && r.left >= 0; }), `lesson ${L.number}: the open panel clears the Next button`);
-  await page.click('.script-toggle');
   await page.waitForTimeout(400);
-  const script = await page.locator('.script-sheet .script-text').innerText();
-  ok(script.replace(/\s+/g, ' ').trim() === MOUTH_SCRIPT, `lesson ${L.number}: the Say this sheet holds the owner's Watch My Mouth text`);
+  const script = await page.locator('.script-strip .script-text').innerText();
+  ok(/Watch me/.test(script) && /Together/.test(script) && /Your turn/.test(script), `lesson ${L.number}: the strip holds the Watch My Mouth steps`);
   ok(errors.length === 0, `lesson ${L.number}: no errors ${errors.join(' | ')}`);
   await ctx.close();
 }
 
 // The phone's voice never says an isolated sound in the new step: its only words are the instruction to the child.
-for (const [label, settings] of [['recordings on', { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: true }], ['recordings off', { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: false }]]) {
+for (const [label, settings] of [['recordings on', { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: true, fullInstructions: true }], ['recordings off', { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: false, fullInstructions: true }]]) {
   for (const L of CUR.lessons) {
     const idx = tasksFor(L).find((t) => t.type === 'mouth').index;
     const { ctx, page } = await open(`#/lesson/${L.number}/task/${idx}`, settings);
@@ -98,13 +97,13 @@ for (const [label, settings] of [['recordings on', { seenScripts: SEEN, autoSpea
     await page.click('.task-foot [aria-label="Hear the parent script"]').catch(() => {}); await page.waitForTimeout(300);
     const spoken = await page.evaluate(() => window.__spoken.slice());
     ok(spoken.every((t) => !isIsolated(t)), `lesson ${L.number} (${label}): the phone's voice says no isolated sound (${JSON.stringify(spoken)})`);
-    ok(spoken.every((t) => t === "Watch your grown-up's mouth." || MOUTH_SCRIPT.includes(t.trim())), `lesson ${L.number} (${label}): the phone says only the instruction to the child and the grown-up's script (${JSON.stringify(spoken)})`);
+    ok(spoken.every((t) => t === "Watch your grown-up's mouth." || spokenRows(mouthScript(CUR.sounds[L.sound])).join(' ').includes(t.trim())), `lesson ${L.number} (${label}): the phone says only the instruction to the child and the grown-up's script (${JSON.stringify(spoken)})`);
     await ctx.close();
   }
 }
 // No recording: the prompt "Say: mmm" shows for the grown-up (and the voice stays quiet).
 {
-  const { ctx, page } = await open(`#/lesson/1/task/${tasksFor(CUR.lessons[0]).find((t) => t.type === 'mouth').index}`, { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: true }, { missing: true });
+  const { ctx, page } = await open(`#/lesson/1/task/${tasksFor(CUR.lessons[0]).find((t) => t.type === 'mouth').index}`, { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: true, fullInstructions: true }, { missing: true });
   await page.waitForSelector('.mouth-task');
   await page.waitForTimeout(600);
   await page.click('.mouth-task .px-hear'); // the first tap also unlocks the voice; the recording fails to load, so the prompt shows
@@ -117,7 +116,7 @@ for (const [label, settings] of [['recordings on', { seenScripts: SEEN, autoSpea
 
 // Retrieval first: Letter Review hides the answer until the grown-up taps "Show the sound"; New Sound shows it at once.
 for (const L of [CUR.lessons[1], CUR.lessons[7]]) {
-  const { ctx, page, errors } = await open(`#/lesson/${L.number}/task/0`, { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: true });
+  const { ctx, page, errors } = await open(`#/lesson/${L.number}/task/0`, { seenScripts: SEEN, autoSpeak: true, speak0: true, playSounds: true, fullInstructions: true });
   await page.waitForSelector('.review .letter-card');
   await page.waitForTimeout(900);
   ok((await page.locator('.review .sound-card').count()) === 0 && (await page.locator('.review .review-help').isVisible()), `lesson ${L.number} Letter Review: the sound card is hidden until the help button is tapped`);

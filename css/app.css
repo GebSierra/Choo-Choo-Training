@@ -735,25 +735,22 @@ button img, .word-tile img, .pic-frame img { pointer-events: none; -webkit-user-
 .merged-tile .blend-bar { width: 70%; height: 10px; }
 @media (orientation: landscape) and (max-height: 520px) { .merged-tile { --cap: 40px; } .emoji-pair .pic-frame { width: 44px; height: 44px; } .sounds-stage { --cap: 64px; } .sounds-stage.revealed .pic-frame.huge { width: 80px; height: 80px; } .merged-tile .blend-bar { height: 8px; } }
 
-/* ---------- the parent script: a compact bar that opens as a sheet over the stage ---------- */
-.script-wrap { position: relative; height: 56px; }
-.script-bar { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 6px; align-items: center; height: 56px; }
-.script-toggle { display: grid; grid-template-columns: 36px minmax(0, 1fr) 28px; gap: 10px; align-items: center; height: 56px; min-width: 0; padding: 0 8px 0 10px; border: 0; border-radius: 18px; background: #ECEEF8; color: var(--ink); text-align: left; cursor: pointer; touch-action: manipulation; transition: transform var(--t-fast) var(--ease-out); }
-.script-toggle:active { transform: scale(.98); }
-/* a narrow phone gives the gist the icon's room, so the whole line shows */
-@media (max-width: 400px) { .script-toggle { grid-template-columns: minmax(0, 1fr) 24px; gap: 6px; padding-left: 14px; } .script-toggle .script-ic { display: none; } }
-.script-peek { display: grid; line-height: 1.2; min-width: 0; overflow: hidden; }
-.script-first { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
-.script-chev { color: var(--muted); display: grid; place-items: center; }
-.script-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; max-height: 55dvh; background: #ECEEF8; color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.3); }
-.script-sheet[hidden] { display: none; }
-/* an open sheet dims the stage a little (in landscape it opens beside the stage instead) */
-.task-stage::after { content: ''; position: absolute; inset: 0; z-index: 20; background: rgba(30,33,64,.2); opacity: 0; pointer-events: none; transition: opacity var(--t-base); }
-.task-stage.dimmed::after { opacity: 1; }
-@media (orientation: landscape) and (max-height: 520px) { .task-stage.dimmed::after { opacity: 0; } }
-.sheet-head { flex: 0 0 auto; display: grid; grid-template-columns: 36px minmax(0, 1fr) 48px 48px; gap: 8px; align-items: center; padding: 8px 4px 2px 12px; }
-.sheet-close { color: var(--muted); }
-.sheet-body { overflow-y: auto; padding: 4px 16px 12px; -webkit-overflow-scrolling: touch; }
+/* ---------- the grown-up's strip: a fixed, small place under the stage. Nothing here ever covers the activity. ---------- */
+.script-strip { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 114px; padding: 4px 8px 4px 14px; border-radius: 18px; background: #ECEEF8; color: var(--ink); }
+.script-strip .script-text { max-height: 100%; overflow-y: auto; font-size: 16px; line-height: 1.22; font-weight: 500; }
+.script-strip .script-text { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 9px; row-gap: 2px; } /* labels in one column, words in the other, so a wrapped line never slips under its label */
+.coach-row { margin: 0; }
+.script-strip .coach-row { display: contents; }
+.script-strip .coach-row.free, .script-strip .coach-row[data-label='Tip'] { display: block; grid-column: 1 / -1; }
+.coach-hold { white-space: nowrap; }
+.coach-label { font-weight: 800; color: #4A3FC0; }
+.coach-row[data-label='If right'] .coach-label { color: #1B6B4C; }
+.coach-row[data-label='If missed'] .coach-label { color: #8A3D00; }
+.coach-say { font-weight: 800; }
+.coach-tap { display: inline-block; padding: 0 7px; border-radius: 7px; border: 1.5px solid currentColor; font-size: .9em; font-weight: 700; line-height: 1.25; }
+.strip-btn { min-width: 62px; min-height: 48px; padding: 0 8px; border: 2px solid rgba(43,45,92,.28); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.strip-btn.is-missed { color: #8A3D00; border-color: rgba(138,61,0,.4); }
+.strip-btn[hidden] { display: none; }
 .script-wrap.always { height: auto; }
 .script-card.full { padding: 8px 8px 8px 10px; min-height: 0; overflow-y: auto; }
 .script-card.full .script-text { font-size: 16px; line-height: 1.3; }
@@ -762,18 +759,10 @@ button img, .word-tile img, .pic-frame img { pointer-events: none; -webkit-user-
 .task-screen.full-script .task-foot { flex: 0 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 .task-screen.full-script .script-wrap { min-height: 0; overflow: hidden; }
 @media (orientation: landscape) and (max-height: 520px) {
-  /* the script sits in the right-hand column, which has room: it opens in place there */
-  .script-wrap { height: auto; min-height: 56px; }
-  .script-wrap.is-open .script-bar { display: none; }
-  /* the bar has no room for its icon and tag here: the gist takes the width and wraps */
-  .script-bar { height: auto; min-height: 56px; }
-  .script-toggle { height: auto; min-height: 56px; padding: 6px 8px 6px 14px; grid-template-columns: minmax(0, 1fr) 24px; gap: 6px; }
-  .script-toggle .script-ic, .script-peek .script-tag { display: none; }
-  .script-first { white-space: normal; overflow: visible; text-overflow: clip; }
-  .script-sheet { position: static; border-radius: 20px; box-shadow: none; max-height: 55dvh; }
+  .script-strip { height: auto; min-height: 84px; padding-top: 2px; padding-bottom: 2px; }
+  .script-strip .script-text { font-size: 15px; line-height: 1.2; row-gap: 1px; }
   .task-screen.full-script .task-stage { min-height: 0; flex: none; }
 }
-@media (prefers-reduced-motion: reduce) { .script-toggle { transition: none; } }
 
 /* New Letter on a portrait phone: everything, the word tiles included, fits the stage without scrolling */
 @media (orientation: portrait) and (max-height: 960px) {
@@ -813,7 +802,7 @@ button img, .word-tile img, .pic-frame img { pointer-events: none; -webkit-user-
 .gu-reset { margin-bottom: 12px; }
 
 /* ---------- welcome card (first run) and grown-up tips ---------- */
-.script-sheet .grown-tip, .script-card .grown-tip { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #FFF3CF; color: var(--ink); font-size: 16px; line-height: 1.35; font-weight: 600; }
+.script-card .grown-tip { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: #FFF3CF; color: var(--ink); font-size: 16px; line-height: 1.35; font-weight: 600; }
 .grown-tip strong { font-weight: 800; }
 .gu-h3 { font-size: 18px; font-weight: 800; } .gu-para { font-size: 17px; line-height: 1.4; }
 
@@ -2071,18 +2060,16 @@ button.hw-tile:active { transform: translateY(3px) scale(.97); }
 .practice-world .task-stage.on-dark { background-image: radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,.2), rgba(255,255,255,0) 62%), repeating-linear-gradient(35deg, rgba(255,255,255,.07) 0 2px, rgba(255,255,255,0) 2px 5px), repeating-linear-gradient(-52deg, rgba(20,15,60,.07) 0 1px, rgba(20,15,60,0) 1px 4px), linear-gradient(to top, rgba(20,15,60,.18), rgba(20,15,60,0) 22%); }
 .practice-world .task-foot { background: none; padding-top: 14px; }
 
-/* the parent script: a conductor's note card with a cap sticker */
-.practice-world .script-toggle { position: relative; background: var(--pw-paper); border: 2px solid var(--pw-paper-edge); border-radius: 14px; box-shadow: 0 3px 0 rgba(122,82,48,.3); padding-left: 30px; grid-template-columns: minmax(0, 1fr) 28px; }
-.practice-world .script-toggle .script-ic { position: absolute; display: block; left: -9px; top: -13px; width: 36px; height: 36px; border-radius: 50%; transform: rotate(-12deg); box-shadow: 0 2px 0 rgba(0,0,0,.18); background: #2B3A67 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M9 24C9 14 14 10 20 10s11 4 11 14z' fill='%23FFF4D6'/%3E%3Crect x='9' y='20' width='22' height='4' fill='%23E5484D'/%3E%3Cpath d='M8 24h24c0 3-5 5-12 5S8 27 8 24z' fill='%23D9B77A'/%3E%3Ccircle cx='20' cy='16' r='2.6' fill='%23FFC53D'/%3E%3C/svg%3E") center / 100% no-repeat; border: 2px solid var(--pw-paper); }
+/* the grown-up's strip: a conductor's note card */
+.practice-world .script-strip { background: var(--pw-paper); border: 2px solid var(--pw-paper-edge); border-radius: 14px; box-shadow: 0 3px 0 rgba(122,82,48,.3); }
+.practice-world .coach-label { color: var(--pw-wood-dk); }
+.practice-world .coach-row[data-label='If right'] .coach-label { color: #1B6B4C; }
+.practice-world .coach-row[data-label='If missed'] .coach-label { color: #8A3D00; }
+.practice-world .strip-btn { background: #FFFDF6; }
 .practice-world .script-ic svg { display: none; }
 .practice-world .script-tag { color: var(--pw-wood-dk); }
-.practice-world .script-chev { color: var(--pw-wood-dk); }
-.practice-world .script-sheet { background: var(--pw-paper); border-top: 3px solid var(--pw-paper-edge); box-shadow: 0 -10px 30px rgba(60,40,20,.28); }
-.practice-world .sheet-close { color: var(--pw-wood-dk); }
-.practice-world .sheet-head .script-ic { position: relative; left: auto; top: auto; width: 34px; height: 34px; }
 .practice-world .script-card.full { background: var(--pw-paper); border: 2px solid var(--pw-paper-edge); }
-.practice-world .script-card.full .script-ic { position: relative; left: auto; top: auto; width: 34px; height: 34px; }
-.practice-world .script-peek .script-tag { display: block; }
+.practice-world .script-card.full .script-ic { width: 34px; height: 34px; }
 
 /* Again and Next: chunky, friendly; Next stays the obvious one */
 .practice-world .task-buttons .btn { min-height: 58px; border-radius: 20px; font-size: 20px; font-weight: 800; }
@@ -2098,10 +2085,7 @@ button.hw-tile:active { transform: translateY(3px) scale(.97); }
   .practice-world .dots.train { padding: 12px 0 6px; }
   .practice-world > .pw-land { height: 42%; }
   .practice-world .task-foot { padding: 6px 12px 10px; }
-  .practice-world .script-toggle { padding-left: 30px; }
-  .practice-world .script-sheet { max-height: 48dvh; }
 }
-@media (max-width: 380px) { .practice-world .script-toggle { padding-left: 14px; gap: 6px; grid-template-columns: minmax(0, 1fr) 24px; } .practice-world .script-toggle .script-ic { width: 30px; height: 30px; top: -16px; } .practice-world .script-peek .script-tag { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tk-engine, .tk-car, .tk-tie { transition: none; } }
 /* Other first-time cards: never taller than the real visible height. */
 .gg-card { max-height: calc(100dvh - 32px - var(--sat) - var(--sab)); overflow-y: auto; }
@@ -2328,8 +2312,7 @@ button.scene-tunnel.tappable:focus-visible { outline: 4px solid var(--violet); o
   .task-foot { padding: 14px 20px calc(18px + var(--sab)); gap: 12px; }
   .task-buttons { gap: 16px; }
   .task-buttons .btn { min-height: 68px; font-size: 24px; }
-  .script-toggle { height: 68px; grid-template-columns: 44px minmax(0, 1fr) 36px; border-radius: 22px; padding: 0 12px 0 12px; }
-  .script-first { font-size: 21px; } .script-tag { font-size: 19px; }
+  .script-strip { height: 74px; padding: 2px 14px 2px 20px; border-radius: 22px; } .script-strip .script-text { font-size: 18px; } .strip-btn { min-width: 92px; min-height: 60px; font-size: 20px; } .script-tag { font-size: 19px; }
   .script-text { font-size: 21px; }
   .btn.small { min-height: 56px; font-size: 21px; padding: 0 26px; }
 
@@ -2756,4 +2739,63 @@ button.scene-tunnel.tappable:focus-visible { outline: 4px solid var(--violet); o
 }
 @media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
   .wagons-scene .say-hear { top: 124px; width: 64px; height: 64px; }
+}
+
+.finish-help { margin-top: -8px; font-size: 16px; line-height: 1.3; color: var(--muted); font-weight: 600; }
+@media (min-width: 700px) and (min-height: 700px) { .finish-help { font-size: 20px; } }
+.lo-note { margin: 0 16px; border-radius: 16px; background: #FFF3CF; color: #1E2140; font-size: 16px; line-height: 1.35; }
+.lo-note summary { min-height: 48px; display: flex; align-items: center; padding: 0 16px; font-weight: 800; cursor: pointer; }
+.lo-note p { padding: 0 16px 12px; font-weight: 500; }
+/* The strip already holds the grown-up's words, so the games do not show them a second time over the scene. */
+.task-screen[data-voice='one'] .farm > .say-prompt { display: none; }
+@media (max-width: 400px) { .check-prompt { padding: 0 44px; } }
+/* With no bubble over the scene, the yellow speaker takes its corner, so it never sits on a letter. Green Light's corner holds a lamp, so there it goes down to the track. */
+@media (orientation: portrait) {
+  .task-screen[data-voice='one'] .board-scene > .say-hear { left: 12px; right: auto; top: 10px; bottom: auto; }
+  .task-screen[data-voice='one'] .signals-scene > .say-hear { left: auto; right: 12px; top: auto; bottom: 8px; }
+}
+/* On a phone the pictures get the room: how to make the sound is on the next step (Watch My Mouth). */
+@media (orientation: portrait) and (max-height: 960px) { .new-letter .sc-how { display: none; } }
+/* A short phone: Heart Word and Read It Again need the height, so their strip is only as tall as its lines. */
+@media (orientation: portrait) and (max-height: 700px) { .task-screen:has(.proto.heart) .script-strip, .task-screen:has(.ra-scene) .script-strip { height: auto; min-height: 58px; } }
+/* A narrow phone: a little more width for the words. */
+@media (max-width: 379px) { .script-strip { gap: 5px; padding: 4px 6px 4px 11px; } .script-strip .script-text { column-gap: 6px; } .coach-label { font-size: 15px; } .strip-btn { min-width: 56px; padding: 0 5px; font-size: 14px; } }
+/* A blend, an ending or a pattern has rows of its own on the card, so on a phone the big letters give up some height for the pictures. */
+@media (orientation: portrait) and (max-height: 960px) { .new-letter:has(.blend-card) .letter-card.big { height: 104px; } }
+.check .review-count { position: absolute; top: 14px; left: 0; right: 0; }
+.mouth-art { position: relative; }
+.mouth-letter { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; padding: 8px 14px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.mouth-letter .glyph { height: 56px; width: auto; }
+.blend-rows li.now { background: rgba(255, 209, 102, .35); border-radius: 8px; box-shadow: 0 0 0 4px rgba(255, 209, 102, .35); }
+.sounds-body { position: relative; }
+.sounds-body > .review-count { min-height: 10px; }
+/* Heart Word: the strip holds the word to say, so the bubble is not shown a second time. */
+.task-screen[data-voice='one'] .proto.heart .say-prompt { display: none; }
+/* "Missed?" in the strip does what Help did here, so there is one way to say a word was missed. */
+.task-screen[data-voice='one'] .proto.heart .judge-btn.help { display: none; }
+.opts.n1 { grid-template-columns: minmax(0, 300px); justify-content: center; }
+.opt-read { font-size: 72px; font-weight: 700; padding: 18px 10px; }
+.task-screen[data-voice='one'] .proto.heart .judge-btn.got { grid-column: 1 / -1; }
+/* The few longest words (stamp, smash) on the narrowest phones: slightly smaller type rather than a line out of sight (js/screens/shell.js). */
+.script-strip .script-text.tight { font-size: 14.2px; line-height: 1.1; row-gap: 0; }
+/* Letter Hunt has short lines and needs its sky, so its strip stays lower; so does the strip of the developer previews. */
+@media (orientation: portrait) and (max-width: 699px) { .task-screen:has(.game.hunt) .script-strip { height: 82px; } .task-screen:has(.proto:not(.heart):not(.mouth-task)) .script-strip { height: 96px; } }
+@media (orientation: portrait) and (max-height: 700px) { .task-screen:has(.proto:not(.heart):not(.mouth-task)) .script-strip { height: 64px; } }
+/* A short phone: the strip says it all, so Heart Word drops its two small labels there and the Got it button stays in sight. */
+@media (orientation: portrait) and (max-height: 700px) { .task-screen[data-voice='one'] .proto.heart .judge-tag, .task-screen[data-voice='one'] .proto.heart .px-chip:not(.hw-find-chip) { display: none; } .task-screen[data-voice='one'] .proto.heart .hw-col { gap: 8px; } .task-screen[data-voice='one'] .proto.heart .hw-legend, .task-screen[data-voice='one'] .proto.heart .hw-note { margin: 0; } }
+/* A phone on its side: the strip is a narrow column beside the activity, so each label runs in line with its words and the button sits below them. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .script-strip { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px 10px; }
+  .script-strip .script-text { display: block; }
+  .script-strip .coach-row { display: block; margin: 0 0 2px; }
+  .script-strip .strip-btn { min-height: 48px; width: 100%; }
+}
+/* A short phone: the word games need a little more of the height. */
+@media (orientation: portrait) and (max-height: 700px) { .task-screen:has(.chains-game) .script-strip { height: 106px; } }
+/* A tablet on its side: the lines stand next to each other, so the strip stays low and the activity keeps its room. */
+@media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
+  .script-strip { height: 56px; padding-top: 2px; padding-bottom: 2px; }
+  .script-strip .strip-btn { min-height: 48px; }
+  .script-strip .script-text { display: flex; gap: 20px; align-items: flex-start; font-size: 17px; }
+  .script-strip .coach-row { display: block; flex: 1 1 auto; margin: 0; }
 }

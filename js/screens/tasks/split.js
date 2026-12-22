@@ -1,3 +1,4 @@
+import { splitScript } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { huntBackdrop } from '../../art/train2d.js';
 import { letterFace } from '../../components/letter-face.js';
@@ -5,7 +6,6 @@ import { sayPrompt } from '../../components/say-sound.js';
 import { sparkle } from '../../components/sparkle.js';
 import { K, timers, watchSize, starRow, shake } from '../../components/game-kit.js';
 import { accentOf } from '../../theme.js';
-import { fit } from '../../lessons.js';
 import { sfx } from '../../sfx.js';
 import { letterUnits } from '../../order.js';
 
@@ -129,8 +129,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => parts,
-    gist: () => { const w = cur(); return fit(`Clap it: ${w.parts.join('-')}.`, `Clap: ${w.parts.join('-')}`, 'Clap, split, glue.'); },
-    script: () => 'Say the word and clap its beats with your child: nap-kin has two. Your child taps the gap where the word splits: between the two short words of a compound word (sun | set), or between the two middle consonants (nap | kin). The two chunks slide apart. Read each chunk, then your child taps Glue and says the whole word. The recording of the word plays only when the speaker is tapped. A wrong gap only wobbles.',
+    script: () => splitScript(cur(), el.dataset.step),
     again: () => { again(); },
     cleanup: () => { T.clear(); stopWatching(); },
   };

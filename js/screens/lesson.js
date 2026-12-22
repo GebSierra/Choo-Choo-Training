@@ -1,5 +1,6 @@
 import { h, animate, icon } from '../dom.js';
 import { glyphSvg } from '../glyphs.js';
+import { accentOf } from '../theme.js';
 import { speakButton } from '../components/speak-button.js';
 import { tasksFor, lessonByNumber, targetsFor, soundPhrase, introParts, spellings } from '../lessons.js';
 import { wordPartsOf } from '../order.js';
@@ -14,7 +15,7 @@ function illustration(task, lesson, curriculum) {
   const wrap = h('div', { class: 'card-art art-' + task.type });
   switch (task.type) {
     case 'review':
-      lesson.review.forEach((g, i) => wrap.append(h('span', { class: 'flash', style: { '--r': (i % 2 ? 7 : -7) + 'deg' } }, glyphSvg(g, { color: `var(--${g})` }))));
+      lesson.review.slice(-2).forEach((g, i) => wrap.append(h('span', { class: 'flash', style: { '--r': (i % 2 ? 7 : -7) + 'deg' } }, glyphSvg(g, { color: accentOf(g) }))));
       break;
     case 'newLetter': wrap.append(h('span', { class: 'big-glyph' + (s.alt ? ' pair' : '') }, ...spellings(s).map((ch) => glyphSvg(ch, { color: '#fff' })))); break;
     case 'mouth': wrap.append(h('span', { class: 'play mouth-ic' }, icon('mouth', 44))); break;
@@ -45,14 +46,14 @@ export function lessonScreen(ctx, n) {
 
   const header = h('header', { class: 'lo-head' },
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Back', onclick: () => router.back() }, icon('back', 28)),
-    h('div', { class: 'lo-title' }, h('h1', {}, `Lesson ${lesson.number}`, store.isRedone(lesson.number) ? h('span', { class: 'lo-star', role: 'img', 'aria-label': 'Finished again' }, '★') : null), h('p', {}, richText(sound.alt ? `Today: ${spellings(sound).join(' and ')} make the same sound, ${soundPhrase(sound)}.` : sound.pattern === 'split' ? `Today: the silent e, as in ${sound.forms[0].asIn}.` : sound.pattern === 'open' ? 'Today: vowels at the end of a word, as in go.' : sound.pattern ? 'Today: short and long vowels together.' : sound.part === 'ending' ? `Today: the word ending ${sound.parts[0].asIn ? '-' + sound.parts[0].asIn.slice(wordPartsOf(sound.parts[0].asIn).parts[0].length) : ''}, as in ${sound.parts[0].asIn}.` : sound.part === 'chunk' ? `Today: bigger words, as in ${sound.parts[0].asIn}.` : sound.part ? 'Today: endings and bigger words together.' : `Today: the sound ${soundPhrase(sound)}.`, { every: true }))),
+    h('div', { class: 'lo-title' }, h('h1', {}, `Lesson ${lesson.number}`, store.isRedone(lesson.number) ? h('span', { class: 'lo-star', role: 'img', 'aria-label': 'Finished again' }, '★') : null), h('p', {}, richText(sound.alt ? `Today: ${spellings(sound).join(' and ')} make the same sound, ${soundPhrase(sound)}.` : sound.pattern === 'split' ? `Today: the silent e, as in ${sound.forms[0].asIn}.` : sound.pattern === 'open' ? 'Today: vowels at the end of a word, as in go.' : sound.pattern ? 'Today: short and long vowels together.' : sound.part === 'ending' ? `Today: the word ending ${sound.parts[0].asIn ? '-' + sound.parts[0].asIn.slice(wordPartsOf(sound.parts[0].asIn).parts[0].length) : ''}, as in ${sound.parts[0].asIn}.` : sound.part === 'chunk' ? `Today: bigger words, as in ${sound.parts[0].asIn}.` : sound.part ? 'Today: endings and bigger words together.' : `Today: the sound ${soundPhrase(sound)}.${sound.hold === false && sound.doNotSay ? ` Quick, not “${sound.doNotSay.split(' ')[0]}”.` : ''}`, { every: true }))),
     speakButton({ speech, getParts: () => introParts(lesson, store), label: 'Hear the lesson intro', accent }));
 
   const cards = tasks.map((t, i) => {
     const isDone = done.includes(t.index);
     const targets = targetsFor(t, lesson);
     const chips = targets.map((c) => c.glyph
-      ? h('span', { class: 'chip chip-glyph' }, glyphSvg(c.glyph, { color: `var(--${c.glyph})` }))
+      ? h('span', { class: 'chip chip-glyph' }, glyphSvg(c.glyph, { color: accentOf(c.glyph) }))
       : h('span', { class: 'chip' }, letterText(c.text)));
     const card = h('button', { class: `task-card c-${t.color} ${t.dark ? 'dark-ink' : ''} ${isDone ? 'is-done' : ''}`, type: 'button', style: { '--i': i }, onclick: () => router.go(`/lesson/${lesson.number}/task/${t.index}`), 'aria-label': `${t.name}${isDone ? ', done' : ''}` },
       h('span', { class: 'card-num' }, String(i + 1)),
@@ -76,7 +77,10 @@ export function lessonScreen(ctx, n) {
   const edge = () => { wrap.classList.toggle('at-end', scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 8 || scroller.scrollWidth <= scroller.clientWidth + 8); };
   scroller.addEventListener('scroll', edge, { passive: true });
   requestAnimationFrame(edge);
-  const root = h('div', { class: 'lesson-overview' }, header, wrap, h('footer', { class: 'lo-foot' }, start));
+  // A lesson with something the grown-up should know first: it is read here, before the activities, so nothing long shows during them.
+  const note = sound.parentNote ? h('details', { class: 'lo-note' }, h('summary', {}, 'For you, before you start'), h('p', {}, richText(sound.parentNote))) : null;
+  if (note) note.addEventListener('toggle', () => { if (note.open) note.scrollIntoView({ block: 'center' }); });
+  const root = h('div', { class: 'lesson-overview' }, header, wrap, note, h('footer', { class: 'lo-foot' }, start));
   // "Did you know?": the first time this lesson is opened from the Home (not when coming back from a task), the tip card shows over
   // the overview and stays until its X is tapped. window.__noTips is the test/developer switch. Never on a task screen: the card
   // lives inside this screen and goes with it.

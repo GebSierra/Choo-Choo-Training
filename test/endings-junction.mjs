@@ -62,11 +62,11 @@ export async function dataChecks({ ok }) {
   ok(W6L.every((L) => L.unit === UNIT[L.number]) && CUR.units.filter((u) => u.stage === 5).map((u) => u.id).join() === '5.1,5.2,5.3,5.4,5.5', 'data: units 5.1 to 5.5 (-s and -es, -ing, -ed, compound and two-beat words, mixed review)');
   ok(W6L.every((L) => L.sound === KEYS[L.number] && CUR.sounds[L.sound].glyph === L.sound && CUR.sounds[L.sound].clip === null && CUR.sounds[L.sound].part === L.part && spellingsOf(L.sound).join() === L.sound), 'data: each lesson has one key that is also its glyph, a word part, and no recording (the grown-up says it)');
   ok(W6L.map((L) => L.part).join() === 'ending,ending,ending,ending,ending,chunk,chunk,mix', 'data: five ending lessons, two bigger-word lessons (compound, two beats), one mixed review');
-  // 2. frozen: lessons 1 to 42 and everything before World 6 are byte for byte what they were (digests of the data as of 1.9.46; change them only on purpose)
-  ok(sha(CUR.lessons.slice(0, 42)) === 'f740de405288080f', 'frozen: lessons 1 to 42 are byte for byte unchanged');
-  ok(sha(Object.fromEntries(Object.entries(CUR.sounds).slice(0, 42))) === 'f4abe1ddbf35f482', 'frozen: the sounds of lessons 1 to 42 are unchanged');
-  ok(sha(CUR.checkpoints.filter((k) => k.after <= 42 && !['x13', 'x14', 'b6', 'v14', 'v15'].includes(k.id))) === '595f6a5a47fcbb17', 'frozen: every stop up to the end of World 5 (stories, Tricky Sounds, Review Stops v1 to v13) is unchanged');
-  ok(sha(Object.fromEntries(Object.entries(CUR.heartWords).slice(0, 25))) === '350e8aa1847da2de', 'frozen: the heart words are unchanged');
+  // 2. frozen: lessons 1 to 42 and everything before World 6 are byte for byte what they were (digests of the data as of 1.9.46; change them only on purpose; reset at 1.9.51 for the direct-instruction pass)
+  ok(sha(CUR.lessons.slice(0, 42)) === 'fc05616b113cb8d9', 'frozen: lessons 1 to 42 are byte for byte unchanged');
+  ok(sha(Object.fromEntries(Object.entries(CUR.sounds).slice(0, 42))) === 'e9328143915c4deb', 'frozen: the sounds of lessons 1 to 42 are unchanged');
+  ok(sha(CUR.checkpoints.filter((k) => k.after <= 42 && !['x13', 'x14', 'b6', 'v14', 'v15'].includes(k.id))) === '24dcb1a669dd752f', 'frozen: every stop up to the end of World 5 (stories, Tricky Sounds, Review Stops v1 to v13) is unchanged');
+  ok(sha(Object.fromEntries(Object.entries(CUR.heartWords).slice(0, 25))) === '46de94828669a7ee', 'frozen: the heart words are unchanged');
   // 3. the words of each lesson, and decodability proven from scratch
   for (const [n, words] of Object.entries(WORDS)) ok(CUR.lessons[n - 1].sayingSounds.filter((w) => w.showLetters).map((w) => w.word).join(' ') === words, `lesson ${n} (${SOUNDS[n - 1]}): reading words are ${words}`);
   for (const L of W6L) {
@@ -112,7 +112,7 @@ export async function dataChecks({ ok }) {
   ok(GLYPHS.sh.link && !GLYPHS.st.link && GLYPHS['end-s'].link, 'glyphs: a digraph has its bar, a blend has none, an ending has its car frame (three different ideas)');
   // 6. the grown-up's notation (never a letter name, never the phone's voice)
   const S = (w) => slowSounds(w, CUR.sounds);
-  ok(S('cats') === 'k-aaat-sss' && S('dogs') === 'd-ooog-zzz' && S('boxes') === 'b-oooks-iz-' && S('jumping') === 'j-uuummmp-ing-' && S('jumped') === 'j-uuummmp-t-' && S('filled') === 'fffiiil-d-' && S('landed') === 'l-aaannnd-id-', 'notation: cats k-aaat-sss, dogs d-ooog-zzz, boxes b-oooks-iz-, jumping j-uuummmp-ing-, jumped t-, filled d-, landed id-');
+  ok(S('cats') === 'k-aaat-sss' && S('dogs') === 'd-ooog-zzz' && S('boxes') === 'b-oooks-iz-' && S('jumping') === 'j-uuummmp-ing-' && S('jumped') === 'j-uuummmp-t-' && S('filled') === 'fffiiillld-' && S('landed') === 'lllaaannnd-id-', 'notation: cats k-aaat-sss, dogs d-ooog-zzz, boxes b-oooks-iz-, jumping j-uuummmp-ing-, jumped t-, filled d-, landed id-');
   ok(endingSay('cats') === 'sss' && endingSay('dogs') === 'zzz' && endingSay('boxes') === 'iz-' && endingSay('jumped') === 't-' && endingSay('filled') === 'd-' && endingSay('landed') === 'id-' && endingSay('sunset') === null, 'notation: what the ending says is looked up per word (sss or zzz, iz-, t- or d-, id-)');
   const spoken = (t) => scriptToParts(t, Object.keys(CUR.sounds)).filter((p) => p.tts).map((p) => p.tts).join(' ');
   ok(!/ing|iz|id/.test(spoken('Say: j-uuummmp-ing- and b-oooks-iz- and l-aaannnd-id-')) && scriptToParts('Say: j-uuummmp-ing-', Object.keys(CUR.sounds)).every((p) => !p.clip || p.clip.length), 'notation: ing- iz- id- are shown, never spoken by the phone (they are not turned into text to speech)');
@@ -251,10 +251,10 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.goto(url + `#/lesson/${n}/task/1`);
     await m.page.waitForSelector('.new-letter');
     await m.page.waitForTimeout(2800);
-    const d = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.letter-card svg.glyph')].map((g) => ({ key: g.dataset.letter, strokes: g.querySelectorAll('path.stroke').length, links: g.querySelectorAll('path.glyph-link').length, w: g.getBoundingClientRect().width, h: g.getBoundingClientRect().height })), rows: [...document.querySelectorAll('.blend-rows li')].map((li) => li.textContent), card: document.querySelector('.part-card') && document.querySelector('.part-card').textContent, overflow: document.documentElement.scrollWidth > innerWidth, tiles: document.querySelectorAll('.word-tile').length, body: document.body.innerText, gist: (document.querySelector('.script-first') || {}).textContent || '' }));
+    const d = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.letter-card svg.glyph')].map((g) => ({ key: g.dataset.letter, strokes: g.querySelectorAll('path.stroke').length, links: g.querySelectorAll('path.glyph-link').length, w: g.getBoundingClientRect().width, h: g.getBoundingClientRect().height })), rows: [...document.querySelectorAll('.blend-rows li')].map((li) => li.textContent), card: document.querySelector('.part-card') && document.querySelector('.part-card').textContent, overflow: document.documentElement.scrollWidth > innerWidth, tiles: document.querySelectorAll('.word-tile').length, body: document.body.innerText, gist: (document.querySelector('.script-text') || {}).textContent || '' }));
     ok(d.cards.length === 1 && d.cards[0].key === KEYS[n] && d.cards[0].strokes === GLYPHS[KEYS[n]].strokes.length && (n < 48 ? d.cards[0].links === 1 : true) && d.cards[0].w > 40 && !d.overflow, `${title} ${n}: the ${KEYS[n]} glyph is drawn (${JSON.stringify(d.cards)})`);
-    ok(/not a new sound|Bigger words are built/.test(d.card) && rows.every((r, i) => d.rows[i] && d.rows[i].includes(r)) && d.tiles === 0, `${title} ${n}: the card says an ending is a word part, not a new sound, and lists ${rows.join(' | ')} (${d.rows.join(' | ')})`);
-    ok(new RegExp(title).test(d.body) && !/Hold it/.test(d.body) && d.gist.length > 0 && d.gist.length <= 28, `${title} ${n}: the step is called ${title}, the grown-up gist fits ("${d.gist}")`);
+    ok(/not a new sound|bigger word has parts/.test(d.card) && rows.every((r, i) => d.rows[i] && d.rows[i].includes(r)) && d.tiles === 0, `${title} ${n}: the card says an ending is a word part, not a new sound, and lists ${rows.join(' | ')} (${d.rows.join(' | ')})`);
+    ok(new RegExp(title).test(d.body) && !/Hold it/.test(d.body) && d.gist.length > 0 && d.gist.length <= 150, `${title} ${n}: the step is called ${title}, the grown-up gist fits ("${d.gist}")`);
     ok(await noSound(m.page), `${title} ${n}: nothing plays on its own`);
     await shot(m.page, `new-ending-${n}`);
     ok(m.errors.length === 0, `${title} ${n}: no errors ${m.errors.join(' | ')}`);
@@ -271,7 +271,7 @@ export async function screenChecks({ browser, url, ok }) {
     if (n === 48) {
       await m.page.goto(url + `#/lesson/${n}/task/0`);
       await m.page.waitForSelector('.review');
-      await m.page.getByText('Show it').click();
+      await m.page.getByText('Show the sound').click();
       await m.page.waitForTimeout(300);
       await m.page.locator('button[aria-label="Hear this again"]').first().click();
       await m.page.waitForTimeout(300);
@@ -288,13 +288,13 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.waitForTimeout(900);
     const words = WORDS[n].split(' ');
     for (const [i, w] of words.entries()) {
-      const f = await m.page.evaluate(() => { const s = document.querySelector('.word-glyphs'), r = s.getBoundingClientRect(); return { word: s.getAttribute('aria-label'), letters: [...s.querySelectorAll('.glyph-letter')].map((e) => e.dataset.letter), cars: s.querySelectorAll('.glyph-letter[data-letter^="end-"]').length, links: s.querySelectorAll('path.glyph-link').length, marks: s.querySelectorAll('path.chunk-mark').length, inChunk: s.querySelectorAll('.glyph-letter.in-chunk').length, x: r.x, r: r.right, gist: (document.querySelector('.script-first') || {}).textContent || '', overflow: document.documentElement.scrollWidth > innerWidth }; });
+      const f = await m.page.evaluate(() => { const s = document.querySelector('.word-glyphs'), r = s.getBoundingClientRect(); return { word: s.getAttribute('aria-label'), letters: [...s.querySelectorAll('.glyph-letter')].map((e) => e.dataset.letter), cars: s.querySelectorAll('.glyph-letter[data-letter^="end-"]').length, links: s.querySelectorAll('path.glyph-link').length, marks: s.querySelectorAll('path.chunk-mark').length, inChunk: s.querySelectorAll('.glyph-letter.in-chunk').length, x: r.x, r: r.right, gist: (document.querySelector('.script-text') || {}).textContent || '', overflow: document.documentElement.scrollWidth > innerWidth }; });
       const part = PARTS.get(w);
       const want = letterUnits(w, n);
-      ok(f.word === w && f.letters.join() === want.join() && f.x >= 0 && f.r <= (n === 45 ? 360 : 390) && !f.overflow && f.gist.length > 0 && f.gist.length <= 28, `Saying Sounds ${n}: ${w} is drawn as ${want.join(' ')} and fits (gist "${f.gist}")`);
-      if (part && part.key in ENDED) ok(f.cars === 1 && f.letters.at(-1) === part.key && f.links >= 1 && f.gist.includes(part.parts[0]) && f.gist.includes(endingSay(w)), `Saying Sounds ${n}: ${w} is the base word ${part.parts[0]} and one ending car (${part.key})`);
+      ok(f.word === w && f.letters.join() === want.join() && f.x >= 0 && f.r <= (n === 45 ? 360 : 390) && !f.overflow && f.gist.length > 0 && f.gist.length <= 150, `Saying Sounds ${n}: ${w} is drawn as ${want.join(' ')} and fits (gist "${f.gist}")`);
+      if (part && part.key in ENDED) ok(f.cars === 1 && f.letters.at(-1) === part.key && f.links >= 1 && f.gist.includes(part.parts[0]) && f.gist.includes(w), `Saying Sounds ${n}: ${w} is the base word ${part.parts[0]} and one ending car (${part.key})`);
       else if (part) ok(f.cars === 0 && f.marks === 2 && f.inChunk === want.length && f.gist.includes(part.parts[0]) && f.gist.includes(part.parts[1]), `Saying Sounds ${n}: ${w} is drawn as two chunks, ${part.parts.join(' + ')}, a bracket under each`);
-      if (i < words.length - 1) { await m.page.getByText('Next word').click(); await m.page.waitForTimeout(450); }
+      if (i < words.length - 1) { await m.page.locator('.btn.next').click(); await m.page.waitForTimeout(450); }
     }
     ok(await noSound(m.page), `Saying Sounds ${n}: nothing plays on its own`);
     if (n === 45 || n === 48) await shot(m.page, `saying-sounds-${n}${n === 45 ? '-360' : ''}`);
@@ -310,8 +310,8 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.waitForSelector('.couple-game .chain-car.gap', { timeout: 10000 });
     await m.page.waitForTimeout(900);
     const first = CUR.lessons[44].couples[0];
-    const d = await m.page.evaluate(() => ({ cars: [...document.querySelectorAll('.couple-track .chain-car:not(.end)')].map((c) => c.dataset.letter).join(''), choices: [...document.querySelectorAll('.couple-choices .chain-car')].map((c) => c.dataset.part), prompt: document.querySelector('.say-prompt').textContent, overflow: document.documentElement.scrollWidth > innerWidth, gist: (document.querySelector('.script-first') || {}).textContent, title: document.body.innerText.includes('Couple a Car') }));
-    ok(d.cars === first.from && d.choices.length === 3 && d.choices.includes(first.part) && new RegExp(`${first.from}.*${first.to}`).test(d.prompt) && !d.overflow && d.title && d.gist.length <= 28, `Couple a Car: ${first.from} is a row of letter cars with a gap, three cars, the prompt names ${first.to} (${d.cars}; ${d.choices}; ${d.prompt}; "${d.gist}")`);
+    const d = await m.page.evaluate(() => ({ cars: [...document.querySelectorAll('.couple-track .chain-car:not(.end)')].map((c) => c.dataset.letter).join(''), choices: [...document.querySelectorAll('.couple-choices .chain-car')].map((c) => c.dataset.part), prompt: document.querySelector('.say-prompt').textContent, overflow: document.documentElement.scrollWidth > innerWidth, gist: (document.querySelector('.script-text') || {}).textContent, title: document.body.innerText.includes('Couple a Car') }));
+    ok(d.cars === first.from && d.choices.length === 3 && d.choices.includes(first.part) && new RegExp(`${first.from}.*${first.to}`).test(d.prompt) && !d.overflow && d.title && d.gist.length <= 150, `Couple a Car: ${first.from} is a row of letter cars with a gap, three cars, the prompt names ${first.to} (${d.cars}; ${d.choices}; ${d.prompt}; "${d.gist}")`);
     ok(await noSound(m.page), 'Couple a Car: nothing plays on its own');
     const wrong = d.choices.find((c) => c !== first.part);
     await m.page.locator(`.couple-choices .chain-car[data-part="${wrong}"]`).click();
@@ -372,8 +372,8 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.waitForSelector('.split-game .split-gap', { timeout: 10000 });
     await m.page.waitForTimeout(900);
     const first = CUR.lessons[48].splits[0];
-    const g = await m.page.evaluate(() => ({ cars: [...document.querySelectorAll('.split-track .chain-car')].map((c) => c.dataset.letter).join(''), gaps: [...document.querySelectorAll('.split-gap')].map((b) => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), right: b.dataset.right, x: Math.round(r.x), r: Math.round(r.right) }; }), prompt: document.querySelector('.say-prompt').textContent, overflow: document.documentElement.scrollWidth > innerWidth, gist: (document.querySelector('.script-first') || {}).textContent, step: document.querySelector('.split-game').dataset.step }));
-    ok(g.cars === first.word && g.gaps.length === first.word.length - 1 && g.gaps.every((x) => x.w >= 47.5 && x.h >= 47.5 && x.x >= 0 && x.r <= 390) && g.gaps.filter((x) => x.right === '1').length === 1 && g.gaps.findIndex((x) => x.right === '1') === first.parts[0].length - 1 && !g.overflow && g.step === 'split' && /Clap the beats: nap-kin/.test(g.prompt) && g.gist.length <= 28, `Split: ${first.word} is a row of cars with ${g.gaps.length} gaps, each a 48 px target, one of them right (${JSON.stringify(g.gaps.map((x) => x.w + 'x' + x.h))}; "${g.gist}")`);
+    const g = await m.page.evaluate(() => ({ cars: [...document.querySelectorAll('.split-track .chain-car')].map((c) => c.dataset.letter).join(''), gaps: [...document.querySelectorAll('.split-gap')].map((b) => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), right: b.dataset.right, x: Math.round(r.x), r: Math.round(r.right) }; }), prompt: document.querySelector('.say-prompt').textContent, overflow: document.documentElement.scrollWidth > innerWidth, gist: (document.querySelector('.script-text') || {}).textContent, step: document.querySelector('.split-game').dataset.step }));
+    ok(g.cars === first.word && g.gaps.length === first.word.length - 1 && g.gaps.every((x) => x.w >= 47.5 && x.h >= 47.5 && x.x >= 0 && x.r <= 390) && g.gaps.filter((x) => x.right === '1').length === 1 && g.gaps.findIndex((x) => x.right === '1') === first.parts[0].length - 1 && !g.overflow && g.step === 'split' && /Clap the beats: nap-kin/.test(g.prompt) && g.gist.length <= 150, `Split: ${first.word} is a row of cars with ${g.gaps.length} gaps, each a 48 px target, one of them right (${JSON.stringify(g.gaps.map((x) => x.w + 'x' + x.h))}; "${g.gist}")`);
     ok(await noSound(m.page), 'Split: nothing plays on its own');
     const wrong = g.gaps.findIndex((x) => x.right !== '1');
     await m.page.locator('.split-gap').nth(wrong).click();
@@ -430,9 +430,9 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.goto(url + `#/checkpoint/${id}/task/1`);
     await m.page.waitForSelector('.which-card', { timeout: 10000 });
     await m.page.waitForTimeout(900);
-    const w = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.which-card')].map((c) => c.dataset.word), pic: document.querySelectorAll('.which-card .pic, .which-card img').length, prompt: (document.querySelector('.say-prompt .say-text') || {}).textContent, gist: (document.querySelector('.script-first') || {}).textContent, overflow: document.documentElement.scrollWidth > innerWidth }));
+    const w = await m.page.evaluate(() => ({ cards: [...document.querySelectorAll('.which-card')].map((c) => c.dataset.word), pic: document.querySelectorAll('.which-card .pic, .which-card img').length, prompt: (document.querySelector('.say-prompt .say-text') || {}).textContent, gist: (document.querySelector('.script-text') || {}).textContent, overflow: document.documentElement.scrollWidth > innerWidth }));
     const stop = CUR.checkpoints.find((k) => k.id === id);
-    ok(w.cards.length === 2 && stop.pairs.some((p) => w.cards.includes(p.a) && w.cards.includes(p.b)) && w.pic === 0 && /^Say: /.test(w.prompt) && w.gist.length <= 28 && !w.overflow, `${id}: Which One? shows a base word and the same word with its ending, no picture (${w.cards}; ${w.prompt}; "${w.gist}")`);
+    ok(w.cards.length === 2 && stop.pairs.some((p) => w.cards.includes(p.a) && w.cards.includes(p.b)) && w.pic === 0 && /^Say: /.test(w.prompt) && w.gist.length <= 150 && !w.overflow, `${id}: Which One? shows a base word and the same word with its ending, no picture (${w.cards}; ${w.prompt}; "${w.gist}")`);
     ok(await noSound(m.page), `${id}: Which One? plays nothing on its own`);
     ok(m.errors.length === 0, `${id}: no errors ${m.errors.join(' | ')}`);
     await m.ctx.close();
@@ -463,8 +463,8 @@ export async function screenChecks({ browser, url, ok }) {
     await m.page.goto(url + `#/lesson/47/task/${at(47, 'check')}`);
     await m.page.waitForSelector('.check');
     await m.page.waitForTimeout(800);
-    const c = await m.page.evaluate(() => ({ prompt: (() => { const e = document.querySelector('.check-prompt').cloneNode(true); e.querySelectorAll('svg[data-letter]').forEach((g) => g.replaceWith(g.dataset.letter)); return e.textContent; })(), cards: [...document.querySelectorAll('.opt-card svg.glyph')].map((g) => g.dataset.letter), gist: (document.querySelector('.script-first') || {}).textContent }));
-    ok(/extra beat/.test(c.prompt) && c.cards.sort().join() === ['end-ed', 'end-ing', 'end-ted'].join() && c.gist === 'Which has an extra beat?', `Ticket Check 47: asks for the -ed with an extra beat among three cars (${c.prompt}; ${c.cards})`);
+    const c = await m.page.evaluate(() => ({ prompt: (() => { const e = document.querySelector('.check-prompt').cloneNode(true); e.querySelectorAll('svg[data-letter]').forEach((g) => g.replaceWith(g.dataset.letter)); return e.textContent; })(), cards: [...document.querySelectorAll('.opt-card svg.glyph')].map((g) => g.dataset.letter), gist: (document.querySelector('.script-text') || {}).textContent }));
+    ok(/makes landed/.test(c.prompt) && c.cards.sort().join() === ['end-ed', 'end-ing', 'end-ted'].join() && /makes landed/.test(c.gist), `Ticket Check 47: asks for the -ed with an extra beat among three cars (${c.prompt}; ${c.cards})`);
     ok(await noSound(m.page), 'Ticket Check 47: nothing plays on its own');
     ok(m.errors.length === 0, `Ticket Check 47: no errors ${m.errors.join(' | ')}`);
     await m.ctx.close();

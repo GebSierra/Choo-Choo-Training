@@ -112,17 +112,17 @@ export async function scriptChecks({ browser, url, ok }) {
     const made = await newPage(browser, VIEWPORTS[2]);
     const { page, errors } = made;
     await page.addInitScript(SPEECH_STUB);
-    await page.addInitScript(SEED.replace('settings:{', `settings:{playSounds:${playSounds},migrated1912:true,`));
+    await page.addInitScript(SEED.replace('settings:{', `settings:{fullInstructions:true,playSounds:${playSounds},migrated1912:true,`));
     await page.goto(url + '#/home');
     await page.waitForSelector('.home');
     const spokenAll = [];
     for (const L of NEW) {
       for (const t of tasksFor(L)) {
         await page.evaluate((r) => { location.hash = r; }, `#/lesson/${L.number}/task/${t.index}`);
-        await page.waitForFunction((r) => location.hash === r && document.querySelector('.screen:not(.leaving) .script-bar') && !document.querySelector('.screen.leaving'), `#/lesson/${L.number}/task/${t.index}`);
+        await page.waitForFunction((r) => location.hash === r && document.querySelector('.screen:not(.leaving) .script-card') && !document.querySelector('.screen.leaving'), `#/lesson/${L.number}/task/${t.index}`);
         await page.waitForTimeout(120);
         await page.evaluate(() => { window.__events.length = 0; });
-        await page.locator('.screen:not(.leaving) .script-bar button[aria-label="Hear the parent script"]').first().click();
+        await page.locator('.screen:not(.leaving) .script-card button[aria-label="Hear the parent script"]').first().click();
         await page.waitForTimeout(500);
         const ev = await page.evaluate(() => window.__events.slice());
         for (const e of ev) if (e.type === 'tts') spokenAll.push([`L${L.number} ${t.type}`, e.text]);

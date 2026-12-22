@@ -271,7 +271,7 @@ for (const vp of VPS) {
   // Saying Sounds: a picture word with untaught letters is only said (sayOnly): no letters to slide under
   const { ctx, page: p } = await page(VPS[0], base(6), '#/lesson/7/task/' + idx(7, 'sounds'));
   await p.waitForSelector('.sounds-stage');
-  for (let i = 0; i < 3; i++) { await p.click('.sounds-task .btn.ghost.small'); await p.waitForTimeout(150); }
+  for (let i = 0; i < 3; i++) { await p.click('.btn.next'); await p.waitForTimeout(150); }
   await p.waitForSelector('.sounds-stage');
   await p.click('.sounds-stage');
   await p.waitForTimeout(500);
@@ -298,7 +298,7 @@ for (const vp of VPS) {
   const { ctx, page: p, errors } = await page(VPS[0], base(7), '#/lesson/8');
   await p.waitForSelector('.lesson-overview');
   await p.waitForTimeout(700);
-  ok((await p.locator('.lo-title h1').innerText()).trim() === 'Lesson 8' && /o as in octopus/.test((await said(p.locator('.lo-title p'))).replace(/\s+/g, ' ')), 'o lesson overview: Lesson 8, "the sound o as in octopus"');
+  ok((await p.locator('.lo-title h1').innerText()).trim() === 'Lesson 8' && /ahh as in octopus/.test((await said(p.locator('.lo-title p'))).replace(/\s+/g, ' ')), 'o lesson overview: Lesson 8, "the sound ahh as in octopus"');
   await p.screenshot({ path: path.join(SHOTS, 'o-overview-390x844.png') });
   await ctx.close();
   // a locked lesson cannot be opened by the address

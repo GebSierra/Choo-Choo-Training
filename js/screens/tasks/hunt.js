@@ -1,3 +1,4 @@
+import { findScript } from '../../coach.js';
 import { h, animate, reduced } from '../../dom.js';
 import { engineSvg, stationSvg, huntBackdrop, puffEl, FUNNEL_TOP } from '../../art/train2d.js';
 import { pipSvg } from '../../art/pip.js';
@@ -6,7 +7,6 @@ import { sparkle } from '../../components/sparkle.js';
 import { K, timers, watchSize, findCard, starRow, shake, idleHints, pulseCard } from '../../components/game-kit.js';
 import { skyCells, deal, BOX } from './hunt-deal.js';
 import { accentOf } from '../../theme.js';
-import { soundPhrase } from '../../lessons.js';
 import { sfx } from '../../sfx.js';
 import { spellingsOf } from '../../order.js';
 
@@ -292,8 +292,7 @@ export function build({ lesson, sound, speech, curriculum, setDone }) {
   return {
     el, flush: true,
     parts: () => say,
-    gist: () => `Find ${soundPhrase(sound)}.`,
-    script: () => (sound.pattern ? `Say: 'Find the card with ${soundPhrase(sound)}.' Your child says it back, then touches the card. If they are stuck, say it together.` : sound.part ? `Say: 'Find the car that says ${soundPhrase(sound)}.' Your child says it back, then touches the car. If they are stuck, say it together.` : `Say: 'Find the letter that says ${soundPhrase(sound)}.' Your child says the sound back, then touches the letter. If they are stuck, say it together.`),
+    script: () => findScript('hunt', sound),
     again: () => { again(); speech.say(say); },
     cleanup: () => { T.clear(); hints.stop(); sky.replaceChildren(); stopWatching(); endAnims.forEach((a) => a.cancel()); },
   };

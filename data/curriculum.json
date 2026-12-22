@@ -706,10 +706,10 @@
     },
     "l": {
       "glyph": "l",
-      "sayItLike": "l-",
-      "hold": false,
+      "sayItLike": "lll",
+      "hold": true,
       "doNotSay": "ull or luh",
-      "howTo": "Put the tip of your tongue behind your top teeth. Say lion but stop before ion: l-. Do not add uh.",
+      "howTo": "Put the tip of your tongue behind your top teeth and let your voice flow. Hold it: lll. Do not add uh.",
       "asIn": null,
       "clip": "assets/audio/sounds/l.mp3",
       "words": [
@@ -872,7 +872,7 @@
       "hold": true,
       "doNotSay": null,
       "howTo": "Say eee as in egg. Open your mouth a little, wider than for iii.",
-      "parentNote": "Let your child say the i sound first (iii as in igloo). Then compare pin and pen: which one has the new sound? Later, bit and bet.",
+      "parentNote": "Short i and short e sound alike. If your child mixes them up, say pin, then pen, slowly, and bit, then bet. Pen and bet have the new sound: eee, as in egg.",
       "asIn": "egg",
       "clip": "assets/audio/sounds/e.mp3",
       "words": [
@@ -1395,7 +1395,7 @@
       "sayItLike": "fff",
       "hold": true,
       "doNotSay": null,
-      "howTo": "Two of the same letter say the same sound as one: ff says fff, ll says l-, ss says sss, zz says zzz.",
+      "howTo": "Two of the same letter say the same sound as one: ff says fff, ll says lll, ss says sss, zz says zzz.",
       "endOnly": true,
       "parentNote": "Doubled letters come right after a short vowel at the end of a short word: puff, bell, miss, buzz. Two letters, one sound: the same sound the single letter makes. Slide under both letters at once.",
       "asIn": "puff",
@@ -1488,7 +1488,7 @@
         {
           "g": "st",
           "say": "ssst-",
-          "asIn": "last"
+          "asIn": "nest"
         },
         {
           "g": "ft",
@@ -1504,7 +1504,7 @@
       "doNotSay": "suh-t",
       "howTo": "Say the s and the t as one smooth glide: ssst-. Keep the s going, then tap the t. Do not add uh between them.",
       "parentNote": "A blend is two sounds said close together. Each letter keeps its own sound: s says sss and t says t-. At the end of a word the s and t glide together: last, nest, soft, gift.",
-      "asIn": "last",
+      "asIn": "nest",
       "clip": null,
       "words": [
         {
@@ -2361,9 +2361,9 @@
       "sayItLike": "eeee",
       "hold": false,
       "doNotSay": null,
-      "howTo": "The silent e makes the first e say its name: them becomes theme. This pattern is rare. The e at the end makes no sound.",
+      "howTo": "The silent e makes the first e say its name, as in eve. This pattern is rare. The e at the end makes no sound.",
       "noPictures": true,
-      "parentNote": "This pattern is rare: only a few words use it (eve, Pete, theme). It works like the others: the silent e makes the first e say its name. Say them, then theme.",
+      "parentNote": "This pattern is rare: only a few words use it (eve, Pete, theme). It works like the others: the silent e makes the first e say its name. Say pet, then Pete.",
       "asIn": "eve",
       "clip": null,
       "words": [],
@@ -2371,7 +2371,7 @@
       "practice": [],
       "mouth": {
         "voice": true,
-        "text": "Say them, then theme: your mouth smiles wide and stays there (eeee). The last e makes no sound. Voice on."
+        "text": "Say pet, then Pete: your mouth smiles wide and stays there (eeee). The last e makes no sound. Voice on."
       }
     },
     "semix": {
@@ -2778,6 +2778,7 @@
       "number": 5,
       "sound": "t",
       "review": [
+        "m",
         "s",
         "i"
       ],
@@ -2884,6 +2885,7 @@
       "number": 6,
       "sound": "p",
       "review": [
+        "a",
         "i",
         "t"
       ],
@@ -2985,12 +2987,14 @@
         "the"
       ],
       "unit": "2.3",
-      "world": "W1"
+      "world": "W1",
+      "checkWord": "sip"
     },
     {
       "number": 7,
       "sound": "f",
       "review": [
+        "s",
         "t",
         "p"
       ],
@@ -3100,6 +3104,7 @@
       "number": 8,
       "sound": "o",
       "review": [
+        "i",
         "p",
         "f"
       ],
@@ -3207,6 +3212,7 @@
       "number": 9,
       "sound": "n",
       "review": [
+        "t",
         "f",
         "o"
       ],
@@ -3310,12 +3316,15 @@
         "board"
       ],
       "unit": "2.5",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "fin"
     },
     {
       "number": 10,
       "sound": "d",
       "review": [
+        "m",
+        "p",
         "o",
         "n"
       ],
@@ -3417,12 +3426,15 @@
         "to"
       ],
       "unit": "2.5",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "dim"
     },
     {
       "number": 11,
       "sound": "c",
       "review": [
+        "a",
+        "f",
         "n",
         "d"
       ],
@@ -3524,12 +3536,15 @@
         "board"
       ],
       "unit": "2.6",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "can"
     },
     {
       "number": 12,
       "sound": "h",
       "review": [
+        "s",
+        "o",
         "d",
         "c"
       ],
@@ -3629,12 +3644,15 @@
         "wagons"
       ],
       "unit": "2.6",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "hop"
     },
     {
       "number": 13,
       "sound": "u",
       "review": [
+        "i",
+        "n",
         "c",
         "h"
       ],
@@ -3683,9 +3701,6 @@
           },
           {
             "clip": "u"
-          },
-          {
-            "tts": "as in umbrella?"
           }
         ],
         "promptQuiet": [
@@ -3693,7 +3708,7 @@
             "tts": "Listen. Touch the one that starts the same."
           }
         ],
-        "promptText": "Which picture starts with uuu as in umbrella?",
+        "promptText": "Which picture starts with uuu?",
         "promptTextQuiet": "Listen. Touch the one that starts the same.",
         "kind": "picture",
         "options": [
@@ -3742,12 +3757,15 @@
         "board"
       ],
       "unit": "2.7",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "fun"
     },
     {
       "number": 14,
       "sound": "g",
       "review": [
+        "t",
+        "d",
         "h",
         "u"
       ],
@@ -3847,12 +3865,15 @@
         "board"
       ],
       "unit": "2.7",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "fig"
     },
     {
       "number": 15,
       "sound": "l",
       "review": [
+        "p",
+        "c",
         "u",
         "g"
       ],
@@ -3906,7 +3927,7 @@
             "tts": "Listen. Touch the one that starts the same."
           }
         ],
-        "promptText": "Which picture starts with l-?",
+        "promptText": "Which picture starts with lll?",
         "promptTextQuiet": "Listen. Touch the one that starts the same.",
         "kind": "picture",
         "options": [
@@ -3955,12 +3976,15 @@
         "wagons"
       ],
       "unit": "2.7",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "log"
     },
     {
       "number": 16,
       "sound": "r",
       "review": [
+        "f",
+        "h",
         "g",
         "l"
       ],
@@ -4061,12 +4085,15 @@
         "signals"
       ],
       "unit": "2.8",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "ram"
     },
     {
       "number": 17,
       "sound": "b",
       "review": [
+        "o",
+        "u",
         "l",
         "r"
       ],
@@ -4168,12 +4195,15 @@
         "wagons"
       ],
       "unit": "2.8",
-      "world": "W2"
+      "world": "W2",
+      "checkWord": "cab"
     },
     {
       "number": 18,
       "sound": "e",
       "review": [
+        "n",
+        "g",
         "r",
         "b"
       ],
@@ -4279,12 +4309,15 @@
         "me"
       ],
       "unit": "2.9",
-      "world": "W3"
+      "world": "W3",
+      "checkWord": "den"
     },
     {
       "number": 19,
       "sound": "j",
       "review": [
+        "d",
+        "l",
         "b",
         "e"
       ],
@@ -4389,12 +4422,15 @@
         "go"
       ],
       "unit": "2.10",
-      "world": "W3"
+      "world": "W3",
+      "checkWord": "jam"
     },
     {
       "number": 20,
       "sound": "w",
       "review": [
+        "c",
+        "r",
         "e",
         "j"
       ],
@@ -4500,12 +4536,15 @@
         "so"
       ],
       "unit": "2.10",
-      "world": "W3"
+      "world": "W3",
+      "checkWord": "win"
     },
     {
       "number": 21,
       "sound": "v",
       "review": [
+        "h",
+        "b",
         "j",
         "w"
       ],
@@ -4618,6 +4657,8 @@
       "number": 22,
       "sound": "y",
       "review": [
+        "u",
+        "e",
         "w",
         "v"
       ],
@@ -4720,12 +4761,15 @@
         "my"
       ],
       "unit": "2.11",
-      "world": "W3"
+      "world": "W3",
+      "checkWord": "yum"
     },
     {
       "number": 23,
       "sound": "z",
       "review": [
+        "g",
+        "j",
         "v",
         "y"
       ],
@@ -4835,6 +4879,8 @@
       "number": 24,
       "sound": "x",
       "review": [
+        "l",
+        "w",
         "y",
         "z"
       ],
@@ -4938,12 +4984,15 @@
         "do"
       ],
       "unit": "2.11",
-      "world": "W3"
+      "world": "W3",
+      "checkWord": "fix"
     },
     {
       "number": 25,
       "sound": "q",
       "review": [
+        "r",
+        "v",
         "z",
         "x"
       ],
@@ -4986,7 +5035,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "q"
@@ -4997,7 +5046,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says kw-?",
+        "promptText": "Which letters say kw-?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5050,6 +5099,8 @@
       "number": 26,
       "sound": "sh",
       "review": [
+        "b",
+        "y",
         "x",
         "q"
       ],
@@ -5094,7 +5145,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "sh"
@@ -5108,7 +5159,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says shhh as in ship?",
+        "promptText": "Which letters say shhh as in ship?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5158,12 +5209,15 @@
         "she"
       ],
       "unit": "3.1",
-      "world": "W4"
+      "world": "W4",
+      "checkWord": "shin"
     },
     {
       "number": 27,
       "sound": "ch",
       "review": [
+        "e",
+        "z",
         "q",
         "sh"
       ],
@@ -5209,7 +5263,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "ch"
@@ -5223,7 +5277,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says ch- as in chip?",
+        "promptText": "Which letters say ch- as in chip?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5268,12 +5322,15 @@
         "wagons"
       ],
       "unit": "3.1",
-      "world": "W4"
+      "world": "W4",
+      "checkWord": "chat"
     },
     {
       "number": 28,
       "sound": "th",
       "review": [
+        "j",
+        "x",
         "sh",
         "ch"
       ],
@@ -5319,7 +5376,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "th"
@@ -5333,7 +5390,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says th- as in thin?",
+        "promptText": "Which letters say th- as in thin?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5353,19 +5410,19 @@
       },
       "board": [
         {
-          "word": "that",
+          "word": "thin",
           "target": "th"
         },
         {
-          "word": "chat",
+          "word": "chin",
           "target": "ch"
         },
         {
-          "word": "this",
+          "word": "thud",
           "target": "th"
         },
         {
-          "word": "ship",
+          "word": "shed",
           "target": "sh"
         }
       ],
@@ -5382,12 +5439,15 @@
         "they"
       ],
       "unit": "3.2",
-      "world": "W4"
+      "world": "W4",
+      "checkWord": "this"
     },
     {
       "number": 29,
       "sound": "ck",
       "review": [
+        "w",
+        "q",
         "ch",
         "th"
       ],
@@ -5429,7 +5489,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "ck"
@@ -5440,7 +5500,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says k-?",
+        "promptText": "Which letters say k-?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5487,12 +5547,15 @@
         "wagons"
       ],
       "unit": "3.3",
-      "world": "W4"
+      "world": "W4",
+      "checkWord": "pack"
     },
     {
       "number": 30,
       "sound": "ff",
       "review": [
+        "v",
+        "sh",
         "th",
         "ck"
       ],
@@ -5538,7 +5601,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "ff"
@@ -5552,7 +5615,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says fff as in puff?",
+        "promptText": "Which letters say fff as in puff?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5584,7 +5647,7 @@
           "target": "ff"
         },
         {
-          "word": "that",
+          "word": "thin",
           "target": "th"
         }
       ],
@@ -5604,6 +5667,8 @@
       "number": 31,
       "sound": "wh",
       "review": [
+        "y",
+        "ch",
         "ck",
         "ff"
       ],
@@ -5643,7 +5708,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "wh"
@@ -5657,7 +5722,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says w- as in when?",
+        "promptText": "Which letters say w- as in when?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5666,7 +5731,7 @@
             "correct": true
           },
           {
-            "glyph": "w",
+            "glyph": "th",
             "correct": false
           },
           {
@@ -5714,6 +5779,8 @@
       "number": 32,
       "sound": "ng",
       "review": [
+        "z",
+        "th",
         "ff",
         "wh"
       ],
@@ -5755,7 +5822,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "ng"
@@ -5766,7 +5833,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says ng-?",
+        "promptText": "Which letters say ng-?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5812,12 +5879,15 @@
         "wagons"
       ],
       "unit": "3.4",
-      "world": "W4"
+      "world": "W4",
+      "checkWord": "sing"
     },
     {
       "number": 33,
       "sound": "nk",
       "review": [
+        "x",
+        "ck",
         "wh",
         "ng"
       ],
@@ -5854,7 +5924,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "nk"
@@ -5865,7 +5935,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says nk-?",
+        "promptText": "Which letters say nk-?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -5912,13 +5982,16 @@
         "signals"
       ],
       "unit": "3.4",
-      "world": "W4"
+      "world": "W4",
+      "checkWord": "sink"
     },
     {
       "number": 34,
       "sound": "st",
       "blend": true,
       "review": [
+        "q",
+        "ff",
         "ng",
         "nk"
       ],
@@ -5965,10 +6038,10 @@
             "tts": "Listen to your grown-up. Then touch the letters."
           }
         ],
-        "promptText": "Which letters say ssst- as in last?",
+        "promptText": "Which letters say ssst- as in nest?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says ssst-?",
-        "script": "Say: 'Which letters say ssst- as in last?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say ssst- as in nest?",
         "kind": "letter",
         "options": [
           {
@@ -6039,13 +6112,16 @@
       ],
       "games": [],
       "unit": "4.1",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "left"
     },
     {
       "number": 35,
       "sound": "nd",
       "blend": true,
       "review": [
+        "sh",
+        "wh",
         "nk",
         "st"
       ],
@@ -6095,7 +6171,7 @@
         "promptText": "Which letters say nnnd- as in hand?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says nnnd-?",
-        "script": "Say: 'Which letters say nnnd- as in hand?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say nnnd- as in hand?",
         "kind": "letter",
         "options": [
           {
@@ -6190,13 +6266,16 @@
         "wagons"
       ],
       "unit": "4.1",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "stamp"
     },
     {
       "number": 36,
       "sound": "sp",
       "blend": true,
       "review": [
+        "ch",
+        "ng",
         "st",
         "nd"
       ],
@@ -6246,7 +6325,7 @@
         "promptText": "Which letters say sssp- as in spin?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says sssp-?",
-        "script": "Say: 'Which letters say sssp- as in spin?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say sssp- as in spin?",
         "kind": "letter",
         "options": [
           {
@@ -6317,13 +6396,16 @@
       ],
       "games": [],
       "unit": "4.2",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "skin"
     },
     {
       "number": 37,
       "sound": "sn",
       "blend": true,
       "review": [
+        "th",
+        "nk",
         "nd",
         "sp"
       ],
@@ -6378,7 +6460,7 @@
         "promptText": "Which letters say sssnnn as in snap?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says sssnnn?",
-        "script": "Say: 'Which letters say sssnnn as in snap?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say sssnnn as in snap?",
         "kind": "letter",
         "options": [
           {
@@ -6451,13 +6533,16 @@
         "wagons"
       ],
       "unit": "4.2",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "slap"
     },
     {
       "number": 38,
       "sound": "bl",
       "blend": true,
       "review": [
+        "ck",
+        "st",
         "sp",
         "sn"
       ],
@@ -6507,7 +6592,7 @@
         "promptText": "Which letters say bl- as in block?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says bl-?",
-        "script": "Say: 'Which letters say bl- as in block?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say bl- as in block?",
         "kind": "letter",
         "options": [
           {
@@ -6589,13 +6674,16 @@
       ],
       "games": [],
       "unit": "4.3",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "flat"
     },
     {
       "number": 39,
       "sound": "pl",
       "blend": true,
       "review": [
+        "ff",
+        "nd",
         "sn",
         "bl"
       ],
@@ -6645,7 +6733,7 @@
         "promptText": "Which letters say pl- as in plan?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says pl-?",
-        "script": "Say: 'Which letters say pl- as in plan?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say pl- as in plan?",
         "kind": "letter",
         "options": [
           {
@@ -6718,13 +6806,16 @@
         "wagons"
       ],
       "unit": "4.3",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "glob"
     },
     {
       "number": 40,
       "sound": "br",
       "blend": true,
       "review": [
+        "wh",
+        "sp",
         "bl",
         "pl"
       ],
@@ -6774,7 +6865,7 @@
         "promptText": "Which letters say br- as in brush?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says br-?",
-        "script": "Say: 'Which letters say br- as in brush?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say br- as in brush?",
         "kind": "letter",
         "options": [
           {
@@ -6856,13 +6947,16 @@
       ],
       "games": [],
       "unit": "4.4",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "trap"
     },
     {
       "number": 41,
       "sound": "dr",
       "blend": true,
       "review": [
+        "ng",
+        "sn",
         "pl",
         "br"
       ],
@@ -6912,7 +7006,7 @@
         "promptText": "Which letters say dr- as in drum?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which says dr-?",
-        "script": "Say: 'Which letters say dr- as in drum?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters say dr- as in drum?",
         "kind": "letter",
         "options": [
           {
@@ -6964,17 +7058,6 @@
           ]
         },
         {
-          "from": "gin",
-          "to": "grin",
-          "at": 1,
-          "letter": "r",
-          "options": [
-            "r",
-            "t",
-            "d"
-          ]
-        },
-        {
           "from": "rub",
           "to": "grub",
           "at": 0,
@@ -6996,13 +7079,16 @@
         "wagons"
       ],
       "unit": "4.4",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "grab"
     },
     {
       "number": 42,
       "sound": "mix",
       "blend": true,
       "review": [
+        "nk",
+        "bl",
         "br",
         "dr"
       ],
@@ -7067,7 +7153,7 @@
         "promptText": "Which letters are at the end of lamp?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letters.",
         "gist": "Which is at the end of lamp?",
-        "script": "Say: 'Which letters are at the end of lamp?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the blend together, slowly.",
+        "ask": "Which letters are at the end of lamp?",
         "kind": "letter",
         "options": [
           {
@@ -7170,15 +7256,18 @@
       ],
       "games": [],
       "unit": "4.5",
-      "world": "W5"
+      "world": "W5",
+      "checkWord": "past"
     },
     {
       "number": 43,
       "sound": "end-s",
       "part": "ending",
       "review": [
-        "dr",
-        "mix"
+        "nk",
+        "bl",
+        "br",
+        "dr"
       ],
       "intro": [
         {
@@ -7223,10 +7312,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is the ending -s, as in cats?",
+        "promptText": "Which car makes cats?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which car is -s?",
-        "script": "Say: 'Which car is the ending -s, as in cats?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes cats?",
         "kind": "letter",
         "options": [
           {
@@ -7297,14 +7386,17 @@
       ],
       "games": [],
       "unit": "5.1",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "pens"
     },
     {
       "number": 44,
       "sound": "end-es",
       "part": "ending",
       "review": [
-        "mix",
+        "st",
+        "pl",
+        "dr",
         "end-s"
       ],
       "intro": [
@@ -7350,10 +7442,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is the ending -es, as in boxes?",
+        "promptText": "Which car makes boxes?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which car is -es?",
-        "script": "Say: 'Which car is the ending -es, as in boxes?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes boxes?",
         "kind": "letter",
         "options": [
           {
@@ -7437,13 +7529,16 @@
         "wagons"
       ],
       "unit": "5.1",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "foxes"
     },
     {
       "number": 45,
       "sound": "end-ing",
       "part": "ending",
       "review": [
+        "nd",
+        "br",
         "end-s",
         "end-es"
       ],
@@ -7495,10 +7590,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is the ending -ing, as in jumping?",
+        "promptText": "Which car makes jumping?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which car is -ing?",
-        "script": "Say: 'Which car is the ending -ing, as in jumping?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes jumping?",
         "kind": "letter",
         "options": [
           {
@@ -7580,13 +7675,16 @@
       ],
       "games": [],
       "unit": "5.2",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "camping"
     },
     {
       "number": 46,
       "sound": "end-ed",
       "part": "ending",
       "review": [
+        "sp",
+        "dr",
         "end-es",
         "end-ing"
       ],
@@ -7633,10 +7731,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is the ending -ed, as in jumped?",
+        "promptText": "Which car makes jumped?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which car is -ed?",
-        "script": "Say: 'Which car is the ending -ed, as in jumped?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes jumped?",
         "kind": "letter",
         "options": [
           {
@@ -7720,13 +7818,16 @@
         "wagons"
       ],
       "unit": "5.3",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "yelled"
     },
     {
       "number": 47,
       "sound": "end-ted",
       "part": "ending",
       "review": [
+        "sn",
+        "end-s",
         "end-ing",
         "end-ed"
       ],
@@ -7773,10 +7874,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is -ed with an extra beat, as in landed?",
+        "promptText": "Which car makes landed?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which has an extra beat?",
-        "script": "Say: 'Which car is -ed with an extra beat, as in landed?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes landed?",
         "kind": "letter",
         "options": [
           {
@@ -7858,13 +7959,16 @@
       ],
       "games": [],
       "unit": "5.3",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "hunted"
     },
     {
       "number": 48,
       "sound": "join",
       "part": "chunk",
       "review": [
+        "bl",
+        "end-es",
         "end-ed",
         "end-ted"
       ],
@@ -7916,10 +8020,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which one shows two words joined, as in sunset?",
+        "promptText": "Which one is two words, like sunset?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which shows two words?",
-        "script": "Say: 'Which one shows two words joined, as in sunset?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which one is two words, like sunset?",
         "kind": "letter",
         "options": [
           {
@@ -8041,13 +8145,16 @@
       ],
       "games": [],
       "unit": "5.4",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "sandbox"
     },
     {
       "number": 49,
       "sound": "beats",
       "part": "chunk",
       "review": [
+        "pl",
+        "end-ing",
         "end-ted",
         "join"
       ],
@@ -8099,10 +8206,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which one shows two beats, as in napkin?",
+        "promptText": "Which one is two beats, like napkin?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which shows two beats?",
-        "script": "Say: 'Which one shows two beats, as in napkin?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which one is two beats, like napkin?",
         "kind": "letter",
         "options": [
           {
@@ -8224,13 +8331,16 @@
       ],
       "games": [],
       "unit": "5.4",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "insect"
     },
     {
       "number": 50,
       "sound": "endmix",
       "part": "mix",
       "review": [
+        "br",
+        "end-ed",
         "join",
         "beats"
       ],
@@ -8292,10 +8402,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is the ending -ing, as in jumping?",
+        "promptText": "Which car makes jumping?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which car is -ing?",
-        "script": "Say: 'Which car is the ending -ing, as in jumping?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes jumping?",
         "kind": "letter",
         "options": [
           {
@@ -8417,15 +8527,18 @@
       ],
       "games": [],
       "unit": "5.5",
-      "world": "W6"
+      "world": "W6",
+      "checkWord": "taps"
     },
     {
       "number": 51,
       "sound": "open",
       "pattern": "open",
       "review": [
-        "beats",
-        "endmix"
+        "br",
+        "end-ed",
+        "join",
+        "beats"
       ],
       "intro": [
         {
@@ -8475,10 +8588,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has a vowel at the end, as in go?",
+        "promptText": "Which one ends like go?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which ends with a vowel?",
-        "script": "Say: 'Which one has a vowel at the end, as in go?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one ends like go?",
         "kind": "letter",
         "options": [
           {
@@ -8508,14 +8621,17 @@
         "bye"
       ],
       "unit": "6.1",
-      "world": "W7"
+      "world": "W7",
+      "checkWord": "by"
     },
     {
       "number": 52,
       "sound": "a_e",
       "pattern": "split",
       "review": [
-        "endmix",
+        "dr",
+        "end-ted",
+        "beats",
         "open"
       ],
       "intro": [
@@ -8566,10 +8682,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has the letter a and a silent e, as in cake?",
+        "promptText": "Which one makes cake?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has a and silent e?",
-        "script": "Say: 'Which one has the letter a and a silent e, as in cake?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes cake?",
         "kind": "letter",
         "options": [
           {
@@ -8656,13 +8772,16 @@
       ],
       "games": [],
       "unit": "6.2",
-      "world": "W7"
+      "world": "W7",
+      "checkWord": "make"
     },
     {
       "number": 53,
       "sound": "i_e",
       "pattern": "split",
       "review": [
+        "end-s",
+        "join",
         "open",
         "a_e"
       ],
@@ -8714,10 +8833,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has the letter i and a silent e, as in kite?",
+        "promptText": "Which one makes kite?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has i and silent e?",
-        "script": "Say: 'Which one has the letter i and a silent e, as in kite?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes kite?",
         "kind": "letter",
         "options": [
           {
@@ -8806,13 +8925,16 @@
         "wagons"
       ],
       "unit": "6.3",
-      "world": "W7"
+      "world": "W7",
+      "checkWord": "like"
     },
     {
       "number": 54,
       "sound": "o_e",
       "pattern": "split",
       "review": [
+        "end-es",
+        "beats",
         "a_e",
         "i_e"
       ],
@@ -8864,10 +8986,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has the letter o and a silent e, as in hope?",
+        "promptText": "Which one makes hope?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has o and silent e?",
-        "script": "Say: 'Which one has the letter o and a silent e, as in hope?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes hope?",
         "kind": "letter",
         "options": [
           {
@@ -8916,33 +9038,13 @@
           ]
         },
         {
-          "from": "cod",
-          "to": "code",
-          "vowel": 1,
-          "options": [
-            "e",
-            "k",
-            "x"
-          ]
-        },
-        {
-          "from": "rob",
-          "to": "robe",
-          "vowel": 1,
-          "options": [
-            "e",
-            "v",
-            "z"
-          ]
-        },
-        {
           "from": "slop",
           "to": "slope",
           "vowel": 2,
           "options": [
             "e",
-            "w",
-            "y"
+            "k",
+            "x"
           ]
         }
       ],
@@ -8954,13 +9056,16 @@
       ],
       "games": [],
       "unit": "6.3",
-      "world": "W7"
+      "world": "W7",
+      "checkWord": "joke"
     },
     {
       "number": 55,
       "sound": "u_e",
       "pattern": "split",
       "review": [
+        "end-ing",
+        "open",
         "i_e",
         "o_e"
       ],
@@ -9012,10 +9117,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has the letter u and a silent e, as in cube?",
+        "promptText": "Which one makes cube?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has u and silent e?",
-        "script": "Say: 'Which one has the letter u and a silent e, as in cube?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes cube?",
         "kind": "letter",
         "options": [
           {
@@ -9064,33 +9169,13 @@
           ]
         },
         {
-          "from": "mut",
-          "to": "mute",
-          "vowel": 1,
-          "options": [
-            "e",
-            "v",
-            "z"
-          ]
-        },
-        {
           "from": "plum",
           "to": "plume",
           "vowel": 2,
           "options": [
             "e",
-            "w",
-            "y"
-          ]
-        },
-        {
-          "from": "dun",
-          "to": "dune",
-          "vowel": 1,
-          "options": [
-            "e",
-            "x",
-            "j"
+            "v",
+            "z"
           ]
         }
       ],
@@ -9104,13 +9189,16 @@
         "wagons"
       ],
       "unit": "6.4",
-      "world": "W7"
+      "world": "W7",
+      "checkWord": "mule"
     },
     {
       "number": 56,
       "sound": "e_e",
       "pattern": "split",
       "review": [
+        "end-ed",
+        "a_e",
         "o_e",
         "u_e"
       ],
@@ -9152,10 +9240,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has two e letters, as in theme?",
+        "promptText": "Which one makes theme?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has two e letters?",
-        "script": "Say: 'Which one has two e letters, as in theme?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes theme?",
         "kind": "letter",
         "options": [
           {
@@ -9174,9 +9262,9 @@
       },
       "magic": [
         {
-          "from": "them",
-          "to": "theme",
-          "vowel": 2,
+          "from": "pet",
+          "to": "pete",
+          "vowel": 1,
           "options": [
             "e",
             "j",
@@ -9184,8 +9272,8 @@
           ]
         },
         {
-          "from": "pet",
-          "to": "pete",
+          "from": "cap",
+          "to": "cape",
           "vowel": 1,
           "options": [
             "e",
@@ -9232,6 +9320,8 @@
       "sound": "semix",
       "pattern": "mix",
       "review": [
+        "end-ted",
+        "i_e",
         "u_e",
         "e_e"
       ],
@@ -9288,10 +9378,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has the letter o and a silent e, as in hope?",
+        "promptText": "Which one makes hope?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has o and silent e?",
-        "script": "Say: 'Which one has the letter o and a silent e, as in hope?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes hope?",
         "kind": "letter",
         "options": [
           {
@@ -9380,7 +9470,8 @@
         "live"
       ],
       "unit": "6.5",
-      "world": "W7"
+      "world": "W7",
+      "checkWord": "cake"
     }
   ],
   "games": {
@@ -10392,7 +10483,8 @@
             "ham",
             "hop",
             "hot",
-            "him"
+            "him",
+            "hand"
           ],
           "byVariant": {
             "a": [
@@ -11277,7 +11369,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "ch"
@@ -11291,7 +11383,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says ch- as in chip?",
+        "promptText": "Which letters say ch- as in chip?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -11388,7 +11480,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "th"
@@ -11402,7 +11494,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says th- as in thin?",
+        "promptText": "Which letters say th- as in thin?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -11518,7 +11610,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "nd"
@@ -11532,7 +11624,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says nnnd- as in hand?",
+        "promptText": "Which letters say nnnd- as in hand?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -11635,7 +11727,7 @@
       "quickCheck": {
         "prompt": [
           {
-            "tts": "Which letter says"
+            "tts": "Which letters say"
           },
           {
             "clip": "br"
@@ -11649,7 +11741,7 @@
             "tts": "Listen to your grown-up. Then touch the letter."
           }
         ],
-        "promptText": "Which letter says br- as in brush?",
+        "promptText": "Which letters say br- as in brush?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the letter.",
         "kind": "letter",
         "options": [
@@ -11761,10 +11853,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is the ending -s, as in cats?",
+        "promptText": "Which car makes cats?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which car is -s?",
-        "script": "Say: 'Which car is the ending -s, as in cats?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes cats?",
         "kind": "letter",
         "options": [
           {
@@ -11868,10 +11960,10 @@
             "tts": "Listen to your grown-up. Then touch the car."
           }
         ],
-        "promptText": "Which car is -ed with an extra beat, as in landed?",
+        "promptText": "Which car makes landed?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the car.",
         "gist": "Which has an extra beat?",
-        "script": "Say: 'Which car is -ed with an extra beat, as in landed?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its parts together.",
+        "ask": "Which car makes landed?",
         "kind": "letter",
         "options": [
           {
@@ -11982,10 +12074,10 @@
             "tts": "Listen to your grown-up. Then touch the card."
           }
         ],
-        "promptText": "Which one has the letter a and a silent e, as in cape?",
+        "promptText": "Which one makes cape?",
         "promptTextQuiet": "Listen to your grown-up. Then touch the card.",
         "gist": "Which has a and silent e?",
-        "script": "Say: 'Which one has the letter a and a silent e, as in cape?' Your child touches one card. The app does not say right or wrong. The grown-up decides. If it was not the right one, say the word and look at its letters together.",
+        "ask": "Which one makes cape?",
         "kind": "letter",
         "options": [
           {
@@ -12477,8 +12569,8 @@
         "words": 306,
         "examples": [
           "that",
-          "this",
           "thin",
+          "thud",
           "bath",
           "back",
           "sack",
@@ -13042,7 +13134,11 @@
   "gameDistractors": [
     {
       "word": "baby",
-      "image": "assets/images/mentava/web/b/baby.webp"
+      "image": "assets/images/mentava/web/b/baby.webp",
+      "avoid": [
+        "a_e",
+        "open"
+      ]
     },
     {
       "word": "ball",
@@ -13147,14 +13243,16 @@
       "word": "goat",
       "image": "assets/images/mentava/web/g/goat.webp",
       "avoid": [
-        "c"
+        "c",
+        "o_e"
       ]
     },
     {
       "word": "gate",
       "image": "assets/images/mentava/web/g/gate.webp",
       "avoid": [
-        "c"
+        "c",
+        "a_e"
       ]
     },
     {
@@ -13169,7 +13267,9 @@
       "word": "jet",
       "image": "assets/images/mentava/web/j/jet.webp",
       "avoid": [
-        "d"
+        "d",
+        "p",
+        "a"
       ]
     },
     {
@@ -13195,7 +13295,8 @@
       "word": "nose",
       "image": "assets/images/mentava/web/n/nose.webp",
       "avoid": [
-        "m"
+        "m",
+        "o_e"
       ]
     },
     {
@@ -13233,11 +13334,18 @@
     },
     {
       "word": "tiger",
-      "image": "assets/images/mentava/web/t/tiger.webp"
+      "image": "assets/images/mentava/web/t/tiger.webp",
+      "avoid": [
+        "i_e",
+        "open"
+      ]
     },
     {
       "word": "table",
-      "image": "assets/images/mentava/web/t/table.webp"
+      "image": "assets/images/mentava/web/t/table.webp",
+      "avoid": [
+        "a_e"
+      ]
     },
     {
       "word": "tree",
@@ -13268,7 +13376,8 @@
       "word": "window",
       "image": "assets/images/mentava/web/w/window.webp",
       "avoid": [
-        "r"
+        "r",
+        "o_e"
       ]
     },
     {
@@ -13282,7 +13391,9 @@
       "word": "kite",
       "image": "assets/images/mentava/web/ie/kite.webp",
       "avoid": [
-        "g"
+        "g",
+        "i_e",
+        "open"
       ]
     },
     {
@@ -13296,14 +13407,17 @@
       "word": "robot",
       "image": "assets/images/mentava/web/r/robot.webp",
       "avoid": [
-        "l"
+        "l",
+        "o_e"
       ]
     },
     {
       "word": "volcano",
       "image": "assets/images/mentava/web/v/volcano.webp",
       "avoid": [
-        "f"
+        "f",
+        "a_e",
+        "o_e"
       ]
     },
     {
@@ -14158,7 +14272,7 @@
         }
       ],
       "tricky": "The vowel at the end of the word says its name.",
-      "phrase": "he is a hen",
+      "phrase": "he is Ben",
       "find": [
         "bed",
         "pen"
@@ -14439,7 +14553,7 @@
         }
       ],
       "tricky": "The whole word is tricky. Say it as one piece.",
-      "phrase": "you are a queen",
+      "phrase": "you are wet",
       "find": [
         "quit",
         "zip"

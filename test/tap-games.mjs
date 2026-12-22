@@ -98,7 +98,7 @@ export async function signalChecks({ browser, url, ok, CUR }) {
     const { ctx, page } = await open(browser, url, vp, { n: 2, type: 'signals', games: ['signals'], settings: { playSounds: false, migrated1912: true } });
     await page.waitForSelector('.signal');
     await unlock(page);
-    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000 });
+    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000, state: 'attached' });
     const t = await page.evaluate(() => ({ text: document.querySelector('.say-text').textContent, key: document.querySelector('.say-prompt').dataset.key }));
     ok(t.text === 'Say: aaa (as in apple)' && t.key === 'a', `Green Light prompt path: "${t.text}"`);
     ok((await clips(page)).length === 0, 'Green Light prompt path: no clip played');
@@ -110,7 +110,7 @@ export async function signalChecks({ browser, url, ok, CUR }) {
     await page.waitForSelector('.signal');
     await unlock(page);
     await tapEl(page, page.locator('.signal-hear'));
-    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000 });
+    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000, state: 'attached' });
     ok(await page.evaluate(() => document.querySelector('.say-text').textContent === 'Say: aaa (as in apple)'), 'Green Light missing recording: the prompt shows after the failed attempt');
     await ctx.close();
   }
@@ -268,7 +268,7 @@ export async function wagonChecks({ browser, url, ok, CUR }) {
     const { ctx, page } = await open(browser, url, vp, { n: 1, type: 'wagons', games: ['wagons'], settings: { playSounds: false, migrated1912: true } });
     await page.waitForSelector('.parade-wagon');
     await unlock(page);
-    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000 });
+    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000, state: 'attached' });
     ok(await page.evaluate(() => document.querySelector('.say-text').textContent === 'Say: mmm'), 'Wagon Parade prompt path: "Say: mmm"');
     ok((await clips(page)).length === 0, 'Wagon Parade prompt path: no clip');
     await ctx.close();
@@ -421,7 +421,7 @@ export async function boardChecks({ browser, url, ok }) {
     const { ctx, page, errors } = await open(browser, url, vp, { n: 5, type: 'board', games: ['board'], settings: { playSounds: false, migrated1912: true } });
     await page.waitForSelector('.flap-tile');
     await unlock(page);
-    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000 });
+    await page.waitForSelector('.say-prompt:not([hidden])', { timeout: 3000, state: 'attached' });
     ok(await page.evaluate(() => document.querySelector('.say-text').textContent === 'Say: This is sat. Tap t-.'), 'Station Board prompt path: "Say: This is sat. Tap t-."');
     ok((await ttsAll(page)).every((x) => !/sat/.test(x)), 'Station Board: the word is never sent to text to speech');
     await tapEl(page, page.locator('.flap-tile[data-target="0"]').first());

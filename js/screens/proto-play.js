@@ -40,7 +40,7 @@ export async function playTask(ctx, lessonId, idx) {
   const total = lesson.steps.length, step = lesson.steps[index], isLast = index === total - 1;
   const fill = makeFill(curriculum.sounds);
   const shell = makeShell({ ctx, title: lesson.name, color: lesson.color, steps: total, pos: index, from: lastIndex, isLast, soundKeys: Object.keys(curriculum.sounds), backLabel: 'Back to Sound play', stepNoun: 'Step', autoAdvance: true,
-    tip: lesson.tip, tipKey: `tip:proto-play:${lesson.id}`, autoOpen: true, seenKeys: [`proto-play:${lesson.id}`] });
+    tip: lesson.tip, tipKey: `tip:proto-play:${lesson.id}` });
   const current = BUILDERS[step.kind]({ ...ctx, data, step, fill, refresh: shell.refresh, setDone: shell.setDone });
   const advance = () => { if (isLast) { lastIndex = -1; router.go('/proto/play'); } else { lastIndex = index; router.go(`/proto/play/${lesson.id}/task/${index + 1}`); } };
   const root = shell.mount(current, advance);

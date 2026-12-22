@@ -1,5 +1,5 @@
 import { h } from '../dom.js';
-import { soundText, slowSounds } from '../scripts.js';
+import { soundText, slowSounds, plainVowels } from '../scripts.js';
 
 // The tap games say a letter sound with the grown-up's recorded clip (Grownups, "Recorded sounds"), never with the
 // phone's voice. Without a clip they show "Say: aaa" for the grown-up and carry on.
@@ -13,7 +13,7 @@ export function clipReady({ store, curriculum, speech }, key) {
 export function sayPrompt() {
   const text = h('span', { class: 'say-text' });
   const el = h('div', { class: 'say-prompt', role: 'status', hidden: true }, h('span', { class: 'say-who', 'aria-hidden': 'true' }, 'Grown-up'), text);
-  return { el, show(t, key) { text.textContent = t; el.dataset.key = key || ''; el.hidden = false; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420 }); }, hide() { el.hidden = true; } };
+  return { el, show(t, key) { text.textContent = plainVowels(t); el.dataset.key = key || ''; el.hidden = false; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420 }); }, hide() { el.hidden = true; } };
 }
 // Plays the sound of key; resolves 'clip' when the clip played, else shows the prompt and resolves 'prompt'.
 // lead: text before the sound on the prompt (Station Board: "This is sad."); with a clip only the lead shows.

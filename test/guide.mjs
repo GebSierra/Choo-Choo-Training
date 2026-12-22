@@ -126,53 +126,28 @@ async function tipChecks(ok, browser, url) {
     await made.page.waitForSelector('.task-screen');
     return made;
   };
-  const sheet = (page) => page.evaluate(() => { const s = document.querySelector('.script-sheet'); return s ? { shown: !s.hidden && getComputedStyle(s).opacity === '1', tip: document.querySelector('.script-sheet .grown-tip')?.textContent || null } : null; });
+  const strip = (page) => page.evaluate(() => { const e = document.querySelector('.script-strip .script-text'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; });
   const TIPS = [['1', '0', 'newLetter', 'mmm, not “em”'], ['2', '1', 'newLetter', 'aaa (as in apple), not “ay”'], ['1', '2', 'writing', 'Lowercase first'], ['2', '3', 'sounds', 'maaa']];
 
-  // First visit with a clean device: lesson 1 New Letter opens the script by itself, tip included.
-  let m = await open({}, '#/lesson/1/task/0'); await m.page.waitForTimeout(1300);
-  let s = await sheet(m.page);
-  ok(s && s.shown && s.tip && s.tip.startsWith('Grown-up tip: ') && s.tip.includes('mmm, not “em”'), `lesson 1 New Letter: the script opens by itself with the tip (${s && s.tip})`);
-  ok(!NAMES_RE.test(await m.page.evaluate(() => document.querySelector('.task-stage').innerText)), 'lesson 1 New Letter: no letter name anywhere on the stage the child sees');
-  // The tip is not read aloud: tapping the sheet's speaker speaks the script only.
-  await m.page.click('.script-sheet .sheet-head .speak-btn'); await m.page.waitForTimeout(600);
-  const spoken = await m.page.evaluate(() => window.__events.filter((e) => e.type === 'tts').map((e) => e.text).join(' | '));
-  ok(!NAMES_RE.test(spoken) && !/Grown-up tip/.test(spoken), `the tip is never spoken (${spoken})`);
-  await m.page.evaluate(() => { location.hash = '#/home'; }); await m.page.waitForTimeout(300);
-  await m.page.evaluate(() => { location.hash = '#/lesson/1/task/0'; }); await m.page.waitForSelector('.new-letter'); await m.page.waitForTimeout(1300);
-  s = await sheet(m.page);
-  ok(s && !s.shown && s.tip, 'lesson 1 New Letter, second visit: the script stays closed (the tip is still in it)');
-  await m.ctx.close();
-
-  // Everything else already seen: the tip alone opens the script, once, on lesson 2 New Letter; lesson 3 has no tip.
-  m = await open({ seenScripts: SEEN }, '#/lesson/2/task/1'); await m.page.waitForTimeout(1300);
-  s = await sheet(m.page);
-  ok(s && s.shown && s.tip && s.tip.includes('aaa (as in apple), not “ay”'), `lesson 2 New Letter: the tip opens the script by itself (${s && s.tip})`);
-  ok(!NAMES_RE.test(await m.page.evaluate(() => document.querySelector('.task-stage').innerText)), 'lesson 2 New Letter: no letter name on the stage');
-  await m.ctx.close();
-  m = await open({ seenScripts: SEEN }, '#/lesson/3/task/1'); await m.page.waitForTimeout(1300);
-  s = await sheet(m.page);
-  ok(s && !s.shown && s.tip === null, 'lesson 3 New Letter: no tip and the script stays closed');
-  await m.ctx.close();
-
-  // The other two tips are in the sheet (opened by hand).
-  for (const [lesson, idx, type, text] of TIPS.slice(2)) {
-    m = await open({ seenScripts: { ...SEEN, [`tip:${lesson}:${type}`]: true } }, `#/lesson/${lesson}/task/${idx}`);
-    await m.page.waitForTimeout(900);
-    await m.page.click('.script-toggle'); await m.page.waitForTimeout(500);
-    s = await sheet(m.page);
-    ok(s && s.shown && s.tip && s.tip.includes(text), `lesson ${lesson} task ${idx}: the tip "${text}" is in the opened script (${s && s.tip})`);
+  // Each tip shows once, first, in the strip under the activity (never over it); "OK" shows what to say.
+  let m;
+  for (const [lesson, idx, type, text] of TIPS) {
+    m = await open({ seenScripts: {} }, `#/lesson/${lesson}/task/${idx}`); await m.page.waitForTimeout(900);
+    const t = await strip(m.page);
+    ok(t.startsWith('Tip ') && t.includes(text), `lesson ${lesson} ${type}: the tip shows first (${t})`);
+    ok(!NAMES_RE.test(await m.page.evaluate(() => document.querySelector('.task-stage').innerText)), `lesson ${lesson} ${type}: no letter name on the stage the child sees`);
+    await m.page.click('.strip-btn');
+    ok(!(await strip(m.page)).startsWith('Tip '), `lesson ${lesson} ${type}: OK shows what to say`);
     await m.ctx.close();
   }
+  m = await open({ seenScripts: {} }, '#/lesson/3/task/1'); await m.page.waitForTimeout(900);
+  ok(!(await strip(m.page)).startsWith('Tip '), 'lesson 3 New Letter: no tip');
+  await m.ctx.close();
   // Always-show-full-instructions: the tip sits in the full card.
   m = await open({ seenScripts: SEEN, fullInstructions: true }, '#/lesson/2/task/1'); await m.page.waitForTimeout(900);
   ok((await m.page.locator('.script-card.full .grown-tip').count()) === 1, 'full instructions on: the tip sits in the card');
   await m.ctx.close();
-  // Tips fit: the sheet stays inside the screen on the smallest phone.
-  m = await open({}, '#/lesson/2/task/1', SIZES[1]); await m.page.waitForTimeout(1300);
-  const box = await m.page.evaluate(() => { const r = document.querySelector('.script-sheet').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight }; });
-  ok(box.top >= 0 && box.bottom <= box.h, `the sheet with a tip fits a 360x640 screen (${Math.round(box.top)} to ${Math.round(box.bottom)})`);
-  await m.ctx.close();
+
 }
 
 async function grownupsChecks(ok, browser, url) {
@@ -195,7 +170,7 @@ async function grownupsChecks(ok, browser, url) {
 
   // Polish A: the new order, the header card, Progress open, the quiet Start over card, no Previews or Developer, no privacy sentence
   const order = await page.evaluate(() => [...document.querySelectorAll('.gu-body > *')].map((e) => e.classList.contains('gu-hero') ? 'hero' : e.classList.contains('gu-version') ? 'version' : e.classList.contains('gu-grouped') ? 'lessons-list' : (e.querySelector('h2') || {}).textContent.trim()));
-  ok(JSON.stringify(order) === JSON.stringify(['hero', 'Progress', 'Lessons', 'lessons-list', 'Your child', 'Sound and voice', 'Pace', 'Ride again', 'Help and the thinking behind the app', 'Install', 'Screen', 'The thinking behind this app', 'Recorded sounds', 'Levels', 'All the sounds', 'Start over', 'version']), `Grownups: the new order (${JSON.stringify(order)})`);
+  ok(JSON.stringify(order) === JSON.stringify(['hero', 'Progress', 'Lessons', 'lessons-list', 'Your child', 'Sound and voice', 'Pace', 'Ride again', 'Help and the thinking behind the app', 'Install', 'Screen', 'How to coach each step', 'The thinking behind this app', 'Recorded sounds', 'Levels', 'All the sounds', 'Start over', 'version']), `Grownups: the new order (${JSON.stringify(order)})`);
   ok(await page.evaluate(() => { const h = document.querySelector('.gu-hero'); return h.querySelector('strong').textContent.length > 0 && /^Lesson \d+ of \d+ · .+ · (No gold stars yet|\d+ gold stars?)$/.test(h.querySelector('.gu-hero-sum').textContent) && !!h.querySelector('svg.kid'); }), 'Grownups: the header card shows the figure, the name and "Lesson N of M · world · gold stars"');
   ok((await page.locator('.gu-fold', { hasText: 'Progress' }).getAttribute('aria-expanded')) === 'true', 'Grownups: Progress is open by default');
   ok((await page.locator('.preview-btn, .gu-devbox, [data-dev]').count()) === 0 && (await page.locator('.gu-fold', { hasText: 'Previews' }).count()) === 0 && (await page.locator('h2', { hasText: 'Developer' }).count()) === 0, 'Grownups: no Previews and no Developer outside developer mode');

@@ -74,7 +74,7 @@ export async function readAgainChecks({ browser, url, ok }) {
   ok((await q(page, '.ra-sentence').allInnerTexts()).join('|') === ck.story.join('|'), 'screen: the sentences are the story, in order');
   ok((await data(page, 'phase')) === 'listen' && (await q(page, '.ra-turn').isVisible()), 'screen: it starts with the grown-up reading (phase listen) and a "Your child reads" button');
   ok((await q(page, '.ra-read').evaluateAll((bs) => bs.every((b) => b.disabled || getComputedStyle(b).visibility === 'hidden'))), 'screen: no Read it! can be tapped before the child reads');
-  ok((await q(page, '.script-first').innerText()).length > 0 && (await q(page, '.script-first').innerText()).length <= 28, `screen: the gist fits the bar (${await q(page, '.script-first').innerText()})`);
+  ok((await q(page, '.script-text').innerText()).length > 0 && (await q(page, '.script-text').innerText()).length <= 150, `screen: the gist fits the bar (${await q(page, '.script-text').innerText()})`);
   ok(await page.evaluate(() => new Set(document.querySelectorAll('.ra-wagon.on')).size === 0), 'screen: no wagon has a star yet');
   await shot(page, vp, '01-start');
   const x0 = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.ra-train')).transform).m41);
@@ -84,7 +84,7 @@ export async function readAgainChecks({ browser, url, ok }) {
   ok((await data(page, 'phase')) === 'read' && !(await q(page, '.ra-turn').isVisible()), 'screen: "Your child reads" moves to the reading phase');
   const enabled = await q(page, '.ra-read').evaluateAll((bs) => bs.map((b) => !b.disabled));
   ok(enabled.join() === 'true,false,false', `screen: only the first sentence's Read it! is live (${enabled})`);
-  ok((await q(page, '.script-first').innerText()).length <= 28, 'screen: the reading gist fits the bar');
+  ok((await q(page, '.script-text').innerText()).length <= 150, 'screen: the reading gist fits the bar');
   // one sentence at a time
   const steps = [];
   for (let i = 0; i < ck.story.length; i++) {

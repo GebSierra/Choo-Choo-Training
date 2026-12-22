@@ -1,20 +1,20 @@
+import { wordScript, modelWords } from '../../coach.js';
 import { h, animate, reduced, icon } from '../../dom.js';
 import { wordSvg, hasGlyph } from '../../glyphs.js';
 import { letterText } from '../../letters.js';
-import { slowSounds, firstSoundOut } from '../../scripts.js';
 import { slideBlend, placeBand, startSweep, handCue } from '../../components/slide-blend.js';
 import { picture } from '../../components/picture.js';
 import { accentOf } from '../../theme.js';
-import { fit } from '../../lessons.js';
-import { soundOfLetter, letterUnits, startSound, wordPartsOf, endingSay, patternOf } from '../../order.js';
 
 // Task 5: stretch the sounds, then say the word. Words that show letters can be slid under with a finger; a picture word
 // shows its letters, slidable in the same way, once the picture is tapped.
 export function build({ lesson, curriculum, speech, refresh }) {
-  const list = lesson.sayingSounds;
+  const list = [...lesson.sayingSounds], again = new Set(); // a missed word joins the end of the list once: the delayed second try of direct instruction
   let i = 0, revealed = false, sweepAnim = null, cue = null, cueStage = null, blend = null, bandWatch = null, bandEl = null;
-  const sounds = curriculum.sounds;
+  const sounds = curriculum.sounds, modelled = modelWords(lesson, sounds[lesson.sound]); // these the grown-up shows first; a word that comes back is the child's
   const body = h('div', { class: 'sounds-body' });
+  const dots = h('div', { class: 'review-count' }); // which word this is; the Next button goes through them
+  const drawDots = () => dots.replaceChildren(...(list.length > 1 ? list.map((_, k) => h('i', { class: k === i ? 'on' : '' })) : []));
   const el = h('div', { class: 'sounds-task' }, body);
   const cur = () => list[i];
   const partsFor = () => {
@@ -71,8 +71,8 @@ export function build({ lesson, curriculum, speech, refresh }) {
     };
     tapStage = () => { if (revealed) speech.say(partsFor()); else reveal(); };
     stage.addEventListener('click', () => { if (blend && blend.swallowClick()) return; tapStage(); });
-    const nextWord = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { i = (i + 1) % list.length; show(); } }, 'Next word');
-    body.replaceChildren(stage, nextWord);
+    drawDots();
+    body.replaceChildren(dots, stage);
     refresh();
   }
   show();
@@ -80,37 +80,11 @@ export function build({ lesson, curriculum, speech, refresh }) {
     el, lockScroll: true,
     parts: () => partsFor(),
     targetWords: () => [cur().word],
-    script: () => {
-      const w = cur();
-      // A held sound is stretched ("sss"), a clipped one is short ("t-") and never stretched.
-      // Only the very first Saying Sounds (lesson 1) is new to the child: I do, we do, you do. After that the child recalls first;
-      // the grown-up steps in only after a failed try (together, then say it and have the child say it after).
-      const first = lesson.number === 1, held = sounds[startSound(w.word)] && sounds[startSound(w.word)].hold === false ? 'with a short first sound' : 'stretching the first sound';
-      const help = 'If they are stuck, sound it out together. Still stuck? Say it yourself, then have your child say it after you.';
-      // World 6: a word with an ending, or a compound or two-beat word. The child finds the base word and the ending (or the two chunks), then glues them.
-      const part = w.showLetters ? wordPartsOf(w.word) : null;
-      if (part && lesson.part) {
-        const ending = part.parts.length === 2 && part.key.startsWith('end-');
-        const how = ending ? `Find the base word first (${part.parts[0]}), then the ending car (${endingSay(w.word)}).` : `Clap the beats (${part.parts.join('-')}), then read each chunk.`;
-        return `Let your child try first. Your child slides a finger under the word and says it. ${how} Tap the word to show it. ${help} (Smooth and joined: ${slowSounds(w.word, sounds)}. Then fast: ${w.word}.)`;
-      }
-      // World 7: a word with a long-vowel pattern. The silent e makes no sound and the vowel says its name; an open vowel at the end says its name too.
-      const pat = w.showLetters && lesson.pattern ? patternOf(w.word) : null;
-      if (pat) return `Let your child try first: your child slides a finger under the word and says it. ${pat.e != null ? 'Point to the jump: the e is silent and the vowel says its name.' : 'The vowel at the end says its name.'} Tap the word to show it. ${help} (Smooth and joined: ${slowSounds(w.word, sounds)}. Then fast: ${w.word}.)`;
-      if (w.sayOnly) return `Let your child say the word first. Tap the picture to hear it. If they are stuck, say it together. Still stuck? Say it yourself, then have your child say it after you. (Slowly, ${held}: ${firstSoundOut(w.word, sounds)}. Then fast: ${w.word}.)`;
-      if (!w.showLetters) return first
-        ? `I do: say the word slowly, ${held}: ${firstSoundOut(w.word, sounds)}. Then say it fast: ${w.word}. We do: tap the picture. Slide a finger under the word and say it together, slowly. You do: your child slides and says the word. ${help}`
-        : `Let your child try first. Tap the picture to show the word. Your child slides a finger under it and says it. ${help} (Slowly, ${held}: ${firstSoundOut(w.word, sounds)}. Then fast: ${w.word}.)`;
-      return first
-        ? `I do: slide your finger under the word and say it smooth and joined: ${slowSounds(w.word, sounds)}. Then say it fast: ${w.word}. We do: slide together and say it together. You do: your child slides and says the word. Tap the word to show it. ${help}`
-        : `Let your child try first: your child slides a finger under the word and says it. Tap the word to show it. ${help} (Smooth and joined: ${slowSounds(w.word, sounds)}. Then fast: ${w.word}.)`;
-    },
-    gist: () => {
-      const w = cur(), part = w.showLetters && lesson.part ? wordPartsOf(w.word) : null;
-      if (part) return part.parts.length === 2 && part.key.startsWith('end-') ? fit(`${part.parts[0]} + ${endingSay(w.word)} = ${w.word}`, `${w.word}: ${part.parts[0]} + ${endingSay(w.word)}`, w.word) : fit(`${part.parts.join('-')}, then ${w.word}.`, `${part.parts.join('-')} = ${w.word}`, w.word);
-      const stretched = w.showLetters ? slowSounds(w.word, sounds) : firstSoundOut(w.word, sounds);
-      return `${stretched}, then ${w.word}.`;
-    },
+    onMissed: () => { const w = cur(); if (!again.has(w.word)) { again.add(w.word); list.push(w); drawDots(); } },
+    script: () => wordScript(cur(), sounds, { model: i < lesson.sayingSounds.length && modelled.includes(cur()), lesson }),
+    // Next goes through the words before it leaves the screen, so no word is skipped by accident.
+    lastStep: () => i === list.length - 1,
+    next: () => { if (i < list.length - 1) { i++; show(); return true; } return false; },
     again: () => { show(); },
     cleanup: teardown,
   };

@@ -14,7 +14,7 @@ const backToGrownups = (ctx) => { ctx.gate = { openedAt: ctx.guOpenedAt || Date.
 export function protoHeart(ctx) {
   const { router, curriculum } = ctx;
   const shell = makeShell({ ctx, title: 'Heart word: the', color: 'sky', steps: 2, pos: 0, from: -1, isLast: false, soundKeys: Object.keys(curriculum.sounds), backLabel: 'Back to Grownups', stepNoun: 'Step',
-    tip: TIP, tipKey: 'tip:proto-heart', autoOpen: true, seenKeys: ['proto-heart'] });
+    tip: TIP, tipKey: 'tip:proto-heart' });
   const current = heartStep({ ...ctx, lesson: { heart: ['the'] }, refresh: shell.refresh, setDone: shell.setDone, setPos: shell.setPos });
   const root = shell.mount(current, () => router.go('/proto/heart/done'));
   root.classList.add('proto-task'); // the title fits one line on a small phone

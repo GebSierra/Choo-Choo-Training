@@ -1,3 +1,4 @@
+import { heartTeach, heartFind, heartPhrase } from '../../coach.js';
 import { h, animate, reduced } from '../../dom.js';
 import { wordSvg } from '../../glyphs.js';
 import { sayPrompt } from '../../components/say-sound.js';
@@ -10,8 +11,8 @@ import { INK, hearBtn, fadeIn, pop } from './proto/kit.js';
 // Heart Word: the step after Watch My Mouth in a lesson that teaches heart words (docs/CURRICULUM.md section 12, docs/LESSON-REBUILD.md section 13).
 // A heart word is one the child learns by heart, because a part of it does not follow the sounds yet. For each word of lesson.heart, two sub-steps
 // (the shell's Next moves through them; the lesson's own dots count tasks, not sub-steps):
-//   meet  the word big, hearts hidden; the child has a go; the heart appears on the tricky part (the regular parts stay plain);
-//         the grown-up says the word and the child reads it; judge bar
+//   meet  the word big, with the heart on the tricky part (the regular parts stay plain); the grown-up says the word, they say it
+//         together, the child reads it; judge bar
 //   find  the grown-up says the word, the child finds it among 3 cards; then a tiny phrase that uses it, read together; judge bar
 // Voice rule: the phone's voice never says the word, a sound or a phrase (never text to speech). The word is the grown-up's recording
 // (assets/audio/heart/<word>.mp3, or .webm) when one exists; without it the screen shows "Say: the". All wording comes from curriculum.heartWords.
@@ -36,13 +37,6 @@ export function wordTiles(data, { plain = false } = {}) {
   const el = h('div', { class: 'hw-word' + (plain ? ' plain' : ''), role: 'group', 'aria-label': `the word ${data.word}` }, ...tiles);
   return { el, tiles, hearts: tiles.filter((t) => t.dataset.heart === '1') };
 }
-
-const scriptFor = (phase, data) => ({
-  meet: { say: `Let your child try the word first. Then tap "Your child had a go". The heart marks the part we know by heart. ${data.tricky} Say the word, point to the heart, and have your child read it. Tap Got it if it went well. Tap Help to say it together once more.`,
-    gist: 'Child tries. Then say it.', speak: 'Let your child try the word first. Then tap the button. The heart marks the part we know by heart. Say the word, and have your child read it. Tap Got it if it went well.' },
-  find: { say: 'Say the word, then your child taps it among the three cards. A wrong card only shakes: let your child look again. Then read the little phrase together. Tap Got it if it went well. Tap Help to read it together, one word at a time.',
-    gist: 'Say it. Child taps the word.', speak: 'Say the word, then your child taps it among the three cards. Then read the little phrase together. Tap Got it if it went well.' },
-})[phase];
 
 export function build(env) {
   const { speech, store, curriculum, lesson, setDone, refresh, setPos } = env;
@@ -84,28 +78,22 @@ export function build(env) {
     refresh();
   }
 
-  // ---- meet: the child has a go, the heart shows the tricky part, the grown-up says it, the child reads it ----
+  // ---- meet: the heart shows the tricky part, the grown-up says the word, then together, then the child ----
   function meet(g, prompt, w, d) {
     const tiles = wordTiles(d, { plain: true });
-    const chip = h('p', { class: 'px-chip' }, 'Try to read it');
+    const chip = h('p', { class: 'px-chip' }, 'Listen first');
     const legend = h('p', { class: 'hw-legend', hidden: true }, heartSvg('small'), h('span', {}, 'The heart marks the part to know by heart.'));
     const slot = h('div', { class: 'hw-btns' });
     const judge = judgeBar({ onGot: () => got(), onHelp: () => help() });
-    judge.hide();
     const hint = h('p', { class: 'hw-note', hidden: true, role: 'status' });
-    const tried = h('button', { class: 'btn small hw-tried', type: 'button', onclick: () => {
-      el.dataset.revealed = '1'; el.dataset.state = 'heard';
-      tiles.el.classList.remove('plain');
-      chip.textContent = 'Say it together. Then read it';
-      legend.hidden = false; fadeIn(legend);
-      tiles.hearts.forEach((t) => { t.classList.add('lit'); T.later(() => t.classList.remove('lit'), 1200); });
-      if (!reduced()) tiles.hearts.forEach((t) => popAnim(t.querySelector('.hw-heart')));
-      slot.replaceChildren(hearBtn('Hear it', () => sayWord(w, prompt, () => g !== gen, true), { compact: true }));
-      sayWord(w, prompt, () => g !== gen);
-      judge.show(); fadeIn(judge.el);
-      refresh();
-    } }, 'Your child had a go');
-    slot.append(tried);
+    // A heart word is new and cannot be sounded out, so the grown-up shows it first (direct instruction): the heart, the word and the judge bar are there from the start.
+    el.dataset.revealed = '1'; el.dataset.state = 'heard';
+    tiles.el.classList.remove('plain'); legend.hidden = false;
+    tiles.hearts.forEach((t) => { t.classList.add('lit'); T.later(() => t.classList.remove('lit'), 1200); });
+    if (!reduced()) T.later(() => { if (g === gen) tiles.hearts.forEach((t) => popAnim(t.querySelector('.hw-heart'))); }, 300);
+    slot.append(hearBtn('Hear it', () => sayWord(w, prompt, () => g !== gen, true), { compact: true }));
+    sayWord(w, prompt, () => g !== gen);
+    judge.show();
     function got() {
       judge.hide(); hint.hidden = true; chip.textContent = 'You read a heart word!';
       pop(tiles.el, 360); burst(tiles.el);
@@ -114,10 +102,10 @@ export function build(env) {
     function help() {
       el.dataset.help = '1';
       legend.hidden = true; hint.hidden = false; hint.textContent = d.tricky; fadeIn(hint);
-      chip.textContent = 'Say it together once more';
+      chip.textContent = 'Once more';
       sayWord(w, prompt, () => g !== gen);
     }
-    return { el: h('div', { class: 'hw-col' }, chip, tiles.el, legend, h('div', { class: 'px-model hw-sayrow' }, prompt.el, slot), hint, judge.el), parts: () => [{ tts: 'Look at the word. Try to read it.' }], script: () => scriptFor('meet', d).say, gist: () => scriptFor('meet', d).gist, speak: () => scriptFor('meet', d).speak };
+    return { el: h('div', { class: 'hw-col' }, chip, tiles.el, legend, h('div', { class: 'px-model hw-sayrow' }, prompt.el, slot), hint, judge.el), parts: () => [{ tts: 'Look at the word. Listen to your grown-up.' }], missed: () => help(), script: () => heartTeach(d) };
   }
 
   // ---- find: three cards, then the phrase ----
@@ -174,16 +162,16 @@ export function build(env) {
     }
     // the grown-up says the word as the step opens: with a recording it plays, without one the prompt shows at once
     T.later(() => { if (g === gen && !found) sayWord(w, prompt, () => g !== gen || found); }, 500);
-    return { el: h('div', { class: 'hw-col' }, chip, h('div', { class: 'px-model' }, prompt.el), row, msg, phrase, judge.el), parts: () => [{ tts: 'Listen to your grown-up. Then touch the word.' }], script: () => scriptFor('find', d).say, gist: () => scriptFor('find', d).gist, speak: () => scriptFor('find', d).speak };
+    return { el: h('div', { class: 'hw-col' }, chip, h('div', { class: 'px-model' }, prompt.el), row, msg, phrase, judge.el), parts: () => [{ tts: 'Listen to your grown-up. Then touch the word.' }], missed: () => { if (found) help(); }, script: () => (found ? heartPhrase(d) : heartFind(d)) };
   }
 
   show();
   return {
     el,
     parts: () => (current ? current.parts() : []),
-    scriptParts: () => [{ tts: current.speak() }],
+    targetWords: () => (steps[at] ? [steps[at].w] : []), // the phone never says a heart word: a row that names it is left out
+    onMissed: () => { if (current.missed) current.missed(); }, // "Missed?" does what Help does
     script: () => current.script(),
-    gist: () => current.gist(),
     again: () => show(),
     // Next goes through the sub-steps before it leaves the screen
     next: () => { if (at < steps.length - 1) { at++; show(); return true; } return false; },

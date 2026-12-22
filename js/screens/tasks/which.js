@@ -1,3 +1,4 @@
+import { whichScript } from '../../coach.js';
 import { h, reduced, icon } from '../../dom.js';
 import { huntBackdrop } from '../../art/train2d.js';
 import { glyphSvg } from '../../glyphs.js';
@@ -7,7 +8,6 @@ import { picture } from '../../components/picture.js';
 import { sayPrompt, saySound } from '../../components/say-sound.js';
 import { timers, starRow, shake, idleHints } from '../../components/game-kit.js';
 import { whichRounds } from '../../games-data.js';
-import { fit } from '../../lessons.js';
 import { soundText } from '../../scripts.js';
 import { sfx } from '../../sfx.js';
 
@@ -84,8 +84,7 @@ export function build(ctx) {
   return {
     el, flush: true,
     parts: () => [],
-    gist: () => fit(`Say: ${spoken(cur())}. Which one?`, `Say: ${spoken(cur())}.`),
-    script: () => `Say the ${cur().kind === 'letter' ? 'sound' : 'word'} shown at the top: ${spoken(cur())}. Say it clearly, without pointing. Your child taps the one they heard. If they tap the other one, say both ${cur().kind === 'letter' ? 'sounds' : 'words'} slowly side by side, then say it again.${ck.hint ? ' ' + ck.hint : ''}`,
+    script: () => { const r = cur(), other = r.cards[1 - r.target]; return whichScript({ target: spoken(r), other: r.kind === 'letter' ? soundText(other.key, curriculum.sounds) : other.value }); },
     again: () => { again(); },
     cleanup: () => { T.clear(); hints.stop(); },
   };
