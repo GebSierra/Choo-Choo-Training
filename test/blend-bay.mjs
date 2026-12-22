@@ -5,6 +5,7 @@
 // after 42), no new heart words, level five, the reading count, Story 5's words, and saved progress under the old 17, 25 and 33-sound orders staying exactly as it was.
 // Browser: the Digraph Docks to Blend Bay crossing, the Home of World 5, going back, New Blend, a five-sound word in Saying Sounds at 360x640, Add a Car, Grownups,
 // Story 5. Run alone with `node test/blend-bay.mjs [--shots]`; shots go to docs/screenshots/blend-bay/.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, startServer, loadPlaywright, launch, newPage, SEEN } from './lib.mjs';
@@ -281,7 +282,7 @@ export async function screenChecks({ browser, url, ok }) {
     const gb = await page.locator('.home-top button').first().boundingBox();
     await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
     await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-    await page.waitForSelector('.grownups', { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector('.grownups', { timeout: 15000 }).catch(() => {}); await openRows(page); // the menu starts closed
     await page.waitForTimeout(2500);
     const txt = await page.locator('body').innerText();
     ok(/Blend Bay/.test(txt) && /of 57/.test(txt), `Grownups: World 5, Blend Bay is listed and the lesson count is of 57 (${txt.replace(/\s+/g, ' ').slice(0, 260)})`);

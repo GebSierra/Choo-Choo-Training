@@ -1,6 +1,7 @@
 // The grown-up guide: the welcome card on first run, the two-lesson tips in the script sheet, and the Grownups page.
 // The text explains why the app says sounds, not letter names; it names letter names on purpose, so it must stay
 // out of everything the child sees and hears. Run alone with `node test/guide.mjs`.
+import { openRows } from './lib.mjs';
 import { SPEECH_STUB } from './stubs.mjs';
 import crypto from 'node:crypto';
 import { WELCOME } from '../js/guide.js';
@@ -169,13 +170,14 @@ async function grownupsChecks(ok, browser, url) {
   ok(errors.length === 0, 'Grownups: no errors ' + errors.join(' | '));
 
   // Polish A: the new order, the header card, Progress open, the quiet Start over card, no Previews or Developer, no privacy sentence
-  const order = await page.evaluate(() => [...document.querySelectorAll('.gu-body > *')].map((e) => e.classList.contains('gu-hero') ? 'hero' : e.classList.contains('gu-version') ? 'version' : e.classList.contains('gu-grouped') ? 'lessons-list' : (e.querySelector('h2') || {}).textContent.trim()));
-  ok(JSON.stringify(order) === JSON.stringify(['hero', 'Progress', 'Lessons', 'lessons-list', 'Your child', 'Sound and voice', 'Pace', 'Ride again', 'Help and the thinking behind the app', 'Install', 'Screen', 'How to coach each step', 'The thinking behind this app', 'Recorded sounds', 'Levels', 'All the sounds', 'Start over', 'version']), `Grownups: the new order (${JSON.stringify(order)})`);
+  const order = await page.evaluate(() => [...document.querySelectorAll('.gu-body > *')].map((e) => e.classList.contains('gu-hero') ? 'hero' : e.classList.contains('gu-version') ? 'version' : e.classList.contains('gu-menu') ? [...e.querySelectorAll(':scope > .gu-card > .gu-h2 .gu-title')].map((t) => t.textContent).join('/') : '# ' + e.textContent));
+  ok(JSON.stringify(order.map((o) => o.replace('/Full screen', ''))) === JSON.stringify(['hero', '# Your child', 'Progress/Name and look', '# Lessons', order[4], '# Sound and screen', 'Voice/Sounds and music/Instructions', '# Help', 'How to coach each step/The thinking behind this app/All the sounds/Install the app/Recorded sounds', '# Reset', 'Start over', 'version']) && order[4].replace('/Worlds', '') === 'New lessons per day/All lessons/Placement check/Levels/Ride again', `Grownups: the menu in order (${JSON.stringify(order)})`);
   ok(await page.evaluate(() => { const h = document.querySelector('.gu-hero'); return h.querySelector('strong').textContent.length > 0 && /^Lesson \d+ of \d+ · .+ · (No gold stars yet|\d+ gold stars?)$/.test(h.querySelector('.gu-hero-sum').textContent) && !!h.querySelector('svg.kid'); }), 'Grownups: the header card shows the figure, the name and "Lesson N of M · world · gold stars"');
-  ok((await page.locator('.gu-fold', { hasText: 'Progress' }).getAttribute('aria-expanded')) === 'true', 'Grownups: Progress is open by default');
+  ok((await page.locator('.gu-fold', { hasText: 'Progress' }).getAttribute('aria-expanded')) === 'false', 'Grownups: Progress starts closed, like every row');
   ok((await page.locator('.preview-btn, .gu-devbox, [data-dev]').count()) === 0 && (await page.locator('.gu-fold', { hasText: 'Previews' }).count()) === 0 && (await page.locator('h2', { hasText: 'Developer' }).count()) === 0, 'Grownups: no Previews and no Developer outside developer mode');
   ok(!/never sent anywhere|never spoken by the phone/.test(await page.locator('.grownups').innerText()), 'Grownups: the privacy sentence under the name is gone');
-  ok((await page.locator('.gu-startover .gu-reset').count()) === 1 && (await page.locator('.gu-reset').count()) === 1 && (await page.evaluate(() => { const k = [...document.querySelectorAll('.gu-body > *')]; return k[k.length - 2].classList.contains('gu-startover'); })), 'Grownups: Reset all progress lives only in the Start over card at the bottom');
+  ok((await page.locator('.gu-startover .gu-reset').count()) === 1 && (await page.locator('.gu-reset').count()) === 1 && (await page.evaluate(() => { const k = [...document.querySelectorAll('.gu-body > *')]; return k[k.length - 2].lastElementChild.classList.contains('gu-startover'); })), 'Grownups: Reset all progress lives only in the Start over row at the bottom');
+  await page.locator('.gu-startover .gu-fold').click();
   await page.locator('.gu-startover button', { hasText: 'Reset all progress' }).click();
   ok((await page.locator('[aria-label="Confirm reset"]').count()) === 1, 'Start over: the existing confirm still opens');
   await page.locator('[aria-label="Confirm reset"] button', { hasText: 'Cancel' }).click();
@@ -184,17 +186,17 @@ async function grownupsChecks(ok, browser, url) {
 
   // developer mode: Developer and Previews appear, between the help folds and Start over
   { const m = await open(SIZES[0], { dev: true });
-    const o = await m.page.evaluate(() => { const dev = document.querySelector('.gu-devbox'); return { dev: !!dev, kids: dev ? [...dev.children].map((e) => e.querySelector('h2').textContent.trim()) : [], before: !!dev && dev.previousElementSibling.textContent.includes('All the sounds'), after: !!dev && dev.nextElementSibling.classList.contains('gu-startover') }; });
-    ok(o.dev && o.kids.join() === 'Developer,Previews' && o.before && o.after, `Grownups, developer mode: Developer then Previews sit after the help folds and before Start over (${JSON.stringify(o)})`);
+    const o = await m.page.evaluate(() => { const dev = document.querySelector('.gu-devbox'); return { dev: !!dev, kids: dev ? [...dev.children].map((e) => e.querySelector('.gu-title').textContent.trim()) : [], before: !!dev && dev.previousElementSibling.textContent.includes('Start over'), after: !!dev && dev.nextElementSibling.classList.contains('gu-version') }; });
+    ok(o.dev && o.kids.join() === 'Developer,Previews' && o.before && o.after, `Grownups, developer mode: Developer then Previews sit after the menu and before the version line (${JSON.stringify(o)})`);
     await m.ctx.close(); }
 
   // fit and 48 px targets at the three sizes (the page scrolls vertically; nothing may run past the sides, and every control is big enough)
   for (const [w, hgt] of [[390, 844], [360, 640], [915, 412]]) {
     const m = await open({ name: 'fit', width: w, height: hgt, deviceScaleFactor: 1 }, { dev: true });
-    await m.page.locator('.gu-fold', { hasText: 'Previews' }).click();
+    await m.page.locator('.gu-fold', { hasText: 'Previews' }).click(); await openRows(m.page);
     const r = await m.page.evaluate(() => {
       const bad = [], small = [];
-      for (const e of document.querySelectorAll('.grownups .gu-hero, .grownups .gu-card, .grownups .gu-group, .grownups .gu-list')) { const q = e.getBoundingClientRect(); if (q.left < -0.5 || q.right > innerWidth + 0.5) bad.push(e.className); }
+      for (const e of document.querySelectorAll('.grownups .gu-hero, .grownups .gu-card, .grownups .gu-group, .grownups .gu-menu, .grownups .gu-list')) { const q = e.getBoundingClientRect(); if (q.left < -0.5 || q.right > innerWidth + 0.5) bad.push(e.className); }
       for (const b of document.querySelectorAll('.grownups button, .grownups select, .grownups input[type=range], .grownups a.gu-link')) { const q = b.getBoundingClientRect(); if (q.width && (q.height < 47.5 || q.width < 47.5)) small.push((b.className || b.tagName) + ' ' + Math.round(q.width) + 'x' + Math.round(q.height)); }
       return { bad, small, hs: document.documentElement.scrollWidth > innerWidth + 1 };
     });

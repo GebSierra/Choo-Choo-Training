@@ -1,6 +1,7 @@
 // Ride again after World 1 (docs/NEXT.md): the card on the last Review Stop's finish screen and in Grown-ups, the confirm, the move back to Lesson 1
 // (never the placement check), results kept, a star on each station finished again (flat map, 3D Home and lesson overview), old saves unaffected,
 // fit at 360x640, 390x844 and 915x412 with 48 px tap targets. Run alone with `node test/ride-again.mjs`.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -53,7 +54,7 @@ const gate = async (page) => {
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
 };
 const openPage = async (vp, init, route) => {
   const made = await newPage(browser, vp);
