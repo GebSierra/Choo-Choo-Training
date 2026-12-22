@@ -2791,7 +2791,7 @@ button.scene-tunnel.tappable:focus-visible { outline: 4px solid var(--violet); o
   .script-strip .strip-btn { min-height: 48px; width: 100%; }
 }
 /* A short phone: the word games need a little more of the height. */
-@media (orientation: portrait) and (max-height: 700px) { .task-screen:has(.game:not(.hunt)) .script-strip { height: 106px; } }
+@media (orientation: portrait) and (max-height: 700px) { .task-screen:has(.chains-game) .script-strip { height: 106px; } }
 /* A tablet on its side: the lines stand next to each other, so the strip stays low and the activity keeps its room. */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
   .script-strip { height: 56px; padding-top: 2px; padding-bottom: 2px; }
