@@ -366,12 +366,13 @@ export async function platformChecks({ browser, url, ok }) {
       answer = res; const puts = []; cacheObj.put = async (r) => { puts.push(r.url); };
       cacheObj.match = async () => ({ cached: true });
       let out; const ev = { request: { method: 'GET', url: 'https://x.test/choo-choo-training/data/curriculum.json', mode: 'cors' }, respondWith: (p) => { out = p; }, waitUntil: () => {} };
-      listeners.fetch(ev); const got = await out.catch((e) => ({ error: e.message }));
+      listeners.fetch(ev); const got = await out.catch((e) => ({ error: e.message })); await new Promise((r) => setTimeout(r, 20)); // the copy behind it
       return { got, puts };
     };
     const mk = (status, type) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => type }, clone() { return this; } });
     let r = await run(mk(200, 'application/json; charset=utf-8'));
-    ok(!r.got.cached && r.puts.length === 1, 'sw curriculum: a 200 JSON answer is used and cached');
+    ok(r.got.cached && r.puts.length === 1, 'sw curriculum: the cached copy answers at once, and a good fresh one is stored for next time');
+    { const had = cacheObj.match; const res = mk(200, 'application/json'); answer = res; cacheObj.match = async () => undefined; let out; listeners.fetch({ request: { method: 'GET', url: 'https://x.test/choo-choo-training/data/curriculum.json', mode: 'cors' }, respondWith: (p) => { out = p; }, waitUntil: () => {} }); ok((await out) === res, 'sw curriculum: with nothing cached yet the network answers'); cacheObj.match = had; }
     ok(fetched.every((i) => i && i.cache === 'no-cache'), 'sw curriculum: fetched with cache: no-cache');
     r = await run(mk(200, 'text/html')); ok(r.got.cached && r.puts.length === 0, 'sw curriculum: an HTML page (captive portal) falls back to the cached copy');
     r = await run(mk(404, 'application/json')); ok(r.got.cached && r.puts.length === 0, 'sw curriculum: a 404 falls back to the cached copy');

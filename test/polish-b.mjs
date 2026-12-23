@@ -29,7 +29,7 @@ export async function polishBChecks({ browser, url, ok }) {
       const o = await page.evaluate(() => {
         const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, b: b.bottom, r: b.right }; };
         return { cards: r('.cards-wrap'), card: r('.task-card'), start: r('.start-btn'), song: document.querySelectorAll('.song-row').length, inFoot: !!document.querySelector('.lo-foot .start-btn'),
-          order: [...document.querySelector('.lesson-overview').children].map((c) => c.className.split(' ')[0]), fade: !!document.querySelector('.cards-fade'), sw: document.documentElement.scrollWidth - innerWidth, vh: innerHeight, vw: innerWidth };
+          order: [...document.querySelector('.lesson-overview').children].map((c) => (c.className.baseVal ?? c.className).split(' ')[0]).filter((c) => !/^pw-(sky|land)$/.test(c)) /* the backdrop */, fade: !!document.querySelector('.cards-fade'), sw: document.documentElement.scrollWidth - innerWidth, vh: innerHeight, vw: innerWidth };
       });
       ok(o.order.join() === 'lo-head,cards-wrap,lo-foot' && o.inFoot, `${tag} overview: header, then the steps, then the footer with Start (${o.order.join()})`);
       ok(o.song === 0, `${tag} overview: no alphabet song row (the YouTube links are gone)`);
@@ -63,8 +63,8 @@ export async function polishBChecks({ browser, url, ok }) {
         const small = [...document.querySelectorAll('.task-foot button, .task-stage > .speak-btn, .task-head button')].filter((b) => b.offsetParent && !b.closest('[hidden]')).map((b) => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }).filter((v) => v < 47.5);
         return { img: cs.backgroundImage, radius: cs.borderTopLeftRadius, top: kid.top - ab.top, bottom: ab.bottom - kid.bottom, sw: document.documentElement.scrollWidth - innerWidth, small };
       });
-      ok(/radial-gradient/.test(m.img) && (m.img.split('radial-gradient').length >= 3 || /repeating-linear-gradient/.test(m.img)), // old frame: two soft lights; world look: one soft light plus the paper grain
-         `${tag} ${type}: the coloured card has its texture and soft light`);
+      ok(/radial-gradient/.test(m.img) && !/repeating-linear-gradient/.test(m.img), // 1.10: one soft light and no stripes
+         `${tag} ${type}: the coloured card has its soft light and no stripes`);
       ok(m.small.length === 0 && m.sw <= 0, `${tag} ${type}: 48 px targets and no sideways scroll (${m.small.join(',')})`);
       if (!land && type === 'mouth') ok(Math.abs(m.top - m.bottom) < 160, `${tag} ${type}: the content sits in the middle of the card (${Math.round(m.top)} above, ${Math.round(m.bottom)} below)`);
       ok(errors.length === 0, `${tag} ${type}: errors ${errors.join(' | ')}`);
