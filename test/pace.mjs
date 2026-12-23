@@ -1,6 +1,7 @@
 // Finishing a lesson completes the ones before it (derived, never written), the daily pace limit that rests the next new
 // station, and the owner's developer mode. Store rules run without a browser; the Home, the card, Grownups and the
 // routes run in Playwright. Run alone with `node test/pace.mjs [--shots]`.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, startServer, loadPlaywright, launch, VIEWPORTS } from './lib.mjs';
@@ -88,7 +89,7 @@ const gate = async (page) => {
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
 };
 const holdOn = async (page, sel) => {
   const b = await page.locator(sel).boundingBox();
@@ -221,7 +222,7 @@ export async function browserChecks({ browser, url, ok }) {
     await v.click();
     ok(await until(page, () => /Developer mode on/.test(document.querySelector('.gu-toast') ? document.querySelector('.gu-toast').textContent : ''), null, 2000), 'dev: the seventh tap shows "Developer mode on"');
     ok((await stored(page)).settings.dev === true, 'dev: stored on');
-    ok(await page.locator('.gu-devbox > .gu-card:first-child h2').innerText() === 'Developer' && await page.evaluate(() => document.querySelector('.gu-devbox').nextElementSibling.classList.contains('gu-startover')), 'dev: the Developer section shows after the help folds, above Start over (Polish A moved it from the top)');
+    ok(await page.locator('.gu-devbox > .gu-card:first-child h2').innerText() === 'Developer' && await page.evaluate(() => document.querySelector('.gu-devbox').nextElementSibling.classList.contains('gu-version')), 'dev: the Developer section shows after the menu, above the version line');
     ok(await page.locator('.gu-devbox [data-dev="devOpenAll"]').count() === 1 && await page.locator('.gu-devbox [data-dev="devNoLimit"]').count() === 1, 'dev: both switches are there');
     ok(await page.locator('.gu-devworlds [data-world]').count() === CUR.worlds.length && await page.locator('[data-world="W11"]').count() >= 1, 'dev: one "Look at a world" button for each world');
     ok(await page.getByText('Turn off developer mode').count() === 1, 'dev: a "Turn off developer mode" button');

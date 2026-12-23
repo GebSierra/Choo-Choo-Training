@@ -1,6 +1,7 @@
 // Lesson rebuild, phase A (docs/LESSON-REBUILD.md): the shared lesson frame, the Watch My Mouth step, the "How to make this sound"
 // panel, no outside YouTube links anywhere, no Word Cars, varied middles, and the phone's voice never saying an isolated sound.
 // Run alone with `node test/lesson-rebuild.mjs`.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -153,7 +154,7 @@ for (const L of [CUR.lessons[0], CUR.lessons[1], CUR.lessons[12]]) {
   await page.waitForSelector('.pill-hold'); await page.waitForTimeout(900);
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await page.mouse.down(); await page.waitForTimeout(3000); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
   const text = await page.locator('body').innerText();
   ok((await page.locator('.gu-link').count()) === 0 && (await page.locator('a[href^="http"]').count()) === 0, 'Grownups: no outside link');
   ok(!/youtube|Sound story playlist|Alphabet song/i.test(text), 'Grownups: no YouTube, playlist or song text');

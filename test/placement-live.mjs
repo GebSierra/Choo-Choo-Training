@@ -106,7 +106,7 @@ try {
     await page.waitForSelector('.grownups'); await page.waitForTimeout(400);
     await page.waitForSelector('.gu-place-btn');
     const b = await page.locator('.gu-place-btn').boundingBox();
-    ok((await page.locator('.gu-place-btn').innerText()) === 'Placement check: find the right starting lesson' && b.height >= 48 && b.x >= 0 && b.x + b.width <= vp.width, `${vp.name}: Grownups button, 48 px, fits (${Math.round(b.height)})`);
+    ok(/^Placement check\s+Find the right starting lesson$/.test((await page.locator('.gu-place-btn').innerText()).trim()) && b.height >= 48 && b.x >= 0 && b.x + b.width <= vp.width, `${vp.name}: Grownups button, 48 px, fits (${Math.round(b.height)})`);
     if (process.env.SHOTS) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.locator('.gu-place-btn').scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOT_DIR, `grownups-button-${vp.name}.png`) }); }
     if (vp === PHONE) {
       const before = JSON.stringify(await stored(page));

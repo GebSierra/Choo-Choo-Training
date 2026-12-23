@@ -565,7 +565,7 @@ async function entry({ browser, url, ok }) {
   await page.waitForSelector('.grownups'); await page.waitForTimeout(500);
   const head = page.locator('.gu-fold', { hasText: 'Previews' });
   ok((await head.count()) === 1 && (await head.getAttribute('aria-expanded')) === 'false', 'Grownups: a closed "Previews" fold (developer mode)');
-  ok(await page.evaluate(() => { const dev = document.querySelector('.gu-body > .gu-devbox'); return !!dev && dev.lastElementChild.textContent.includes('Previews') && dev.nextElementSibling.classList.contains('gu-startover'); }), 'Grownups: in developer mode Previews is the last card of the Developer group, above Start over');
+  ok(await page.evaluate(() => { const dev = document.querySelector('.gu-body > .gu-devbox'); return !!dev && dev.lastElementChild.textContent.includes('Previews') && dev.nextElementSibling.classList.contains('gu-version'); }), 'Grownups: in developer mode Previews is the last card of the Developer group, above the version line');
   await head.click(); await page.waitForTimeout(300);
   ok((await text(page, '#gu-fold-previews .gu-note')) === 'Try new screens before they go live.', 'Grownups: the note under Previews');
   const pb = await sel(page, '#gu-fold-previews .preview-btn[data-preview="proto-f"]').boundingBox();

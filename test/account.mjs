@@ -3,6 +3,7 @@
 // network. Config is injected with window.__config = { url, key, providers } before load (honoured on localhost / 127.0.0.1 only;
 // without it, or ?accounts=1, accounts are OFF on localhost even though js/config.js is filled in).
 // Run alone with `node test/account.mjs [--shots]`.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -122,7 +123,7 @@ async function device(b, { config = true, seed = null, vp = VP, providers = [] }
     await d.page.waitForSelector('.pill-hold'); await d.page.waitForTimeout(900);
     const gb = await d.page.locator('.pill-hold').boundingBox();
     await d.page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await d.page.mouse.down(); await d.page.waitForTimeout(2300); await d.page.mouse.up();
-    await d.page.waitForSelector('.grownups'); await d.page.waitForTimeout(400);
+    await d.page.waitForSelector('.grownups'); await d.page.waitForTimeout(400); await openRows(d.page); // the menu starts closed
   };
   return d;
 }

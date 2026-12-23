@@ -1,5 +1,6 @@
 // The character creator: the first-run card after the welcome, the Grownups editor, the figure on the finish screen, in
 // Story 1, on the 2D map and on the 3D platform; privacy (device only, never spoken) and heat. Run: node test/character.mjs
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -83,7 +84,7 @@ export async function characterChecks({ browser, url, ok }) {
     const gb = await page.locator('.pill-hold').boundingBox(); // the hold gate: 2 s
     await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
     await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-    await page.waitForSelector('.cp-grownups');
+    await page.waitForSelector('.grownups'); await openRows(page); await page.waitForSelector('.cp-grownups');
     ok((await page.locator('.cp-grownups .cp-name').inputValue()) === 'Lily' && (await page.locator('.cp-grownups .cp-hair button').nth(2).getAttribute('aria-pressed')) === 'true', 'grownups: the editor starts with the saved figure');
     ok((await page.locator('.cp-grownups .cp-outfit button').nth(0).getAttribute('aria-pressed')) === 'true', 'grownups: a character saved before the outfit existed starts with the default outfit');
     await page.locator('.cp-grownups .cp-hair button').nth(4).click();

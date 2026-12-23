@@ -3,6 +3,7 @@
 // one, finished ones ticked, later ones locked, the gold level stars inside); the world-crossing card shows a compact board with
 // the train rolling to the next world; Grownups > Progress holds the board and a summary for each world.
 // Run alone with `node test/journey.mjs [--shots]`; shots go to docs/screenshots/journey/.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, startServer, loadPlaywright, launch, VIEWPORTS } from './lib.mjs';
@@ -35,7 +36,7 @@ const gate = async (page) => {
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
 };
 const states = (page) => page.evaluate(() => [...document.querySelectorAll('.jb-badge')].map((b) => b.dataset.state));
 const openBoard = async (page) => { await page.locator('.map-btn').click(); return until(page, () => !!document.querySelector('.jb') && document.querySelector('.jb').getAnimations({ subtree: true }).length === 0, null, 8000); };
@@ -235,12 +236,12 @@ export async function journeyChecks({ browser, url, ok }) {
     const { ctx, page, errors } = await openHome(browser, url, v, seed(7));
     await settle(page);
     await gate(page);
-    await page.waitForTimeout(700); // Progress is open as the page arrives (Polish A): let the screen finish sliding in before measuring
-    // Polish A: the header card comes first, then Progress, and Progress starts open
-    const first = await page.evaluate(() => { const k = document.querySelector('.gu-body').children; return k[0].className + '|' + k[1].querySelector('h2').textContent.trim(); });
+    await page.waitForTimeout(700); // let the screen finish sliding in before measuring
+    // the header card comes first, then Progress; the helper opened the rows
+    const first = await page.evaluate(() => { const k = document.querySelector('.gu-body').children; return k[0].className + '|' + k[2].querySelector('.gu-title').textContent.trim(); });
     ok(first === 'gu-hero|Progress', `${v.name} Progress: the header card, then Progress (${first})`);
     const fold = page.locator('.gu-fold', { hasText: 'Progress' });
-    ok((await fold.getAttribute('aria-expanded')) === 'true', `${v.name} Progress: a fold that starts open`);
+    ok((await fold.getAttribute('aria-expanded')) === 'true', `${v.name} Progress: a row that opens`);
     const p = await page.evaluate(() => ({
       worlds: [...document.querySelectorAll('.gp-world')].map((w) => ({ id: w.dataset.world, state: w.dataset.state, text: w.querySelector('.gp-text').innerText.replace(/\n/g, ' | ') })),
       badges: [...document.querySelectorAll('.gp-map .jb-badge')].map((b) => b.dataset.state), have: document.querySelector('.gp-map .jb-stars-n').textContent, later: document.querySelector('.gp-later') && document.querySelector('.gp-later').textContent,

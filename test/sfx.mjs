@@ -1,6 +1,7 @@
 // Sound effects (js/sfx.js). Web Audio is a recorder here (AUDIO_STUB), so the tests check what would be scheduled:
 // which notes, at what pitch and when. They cannot hear it.
 // Run alone with `node test/sfx.mjs`, or as part of test/smoke.mjs.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -243,6 +244,7 @@ export async function sfxGrownupsChecks({ browser, url, ok }) {
   await page.mouse.down(); await page.waitForTimeout(2250); await page.mouse.up();
   await page.waitForSelector('.grownups');
   await page.waitForTimeout(500);
+  await openRows(page);
   const settings = () => page.evaluate(() => JSON.parse(localStorage.getItem('reading.v1')).settings);
   ok((await page.getAttribute('[aria-label="Play sounds"]', 'aria-checked')) === 'true', 'Grownups: Play sounds is on by default');
   ok((await settings()).sfxVolume === undefined || (await settings()).sfxVolume === 0.6, 'Grownups: the volume starts at 0.6');

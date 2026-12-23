@@ -3,6 +3,7 @@
 // the second world's Home with only its stations and then sitting still (heat), tip rotation, the 2D fallback and reduced
 // motion. Screenshots for the owner are written to docs/screenshots/v1912/ only with `--shots`.
 // Run alone with `node test/worlds.mjs [--shots]`.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import { isReadable } from '../js/order.js';
 import path from 'node:path';
@@ -70,7 +71,7 @@ const gate = async (page) => {
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
 };
 const RAF_COUNT = () => { window.__raf = 0; const o = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => o((t) => { window.__raf++; cb(t); }); };
 const idleFrames = async (page) => {
@@ -112,7 +113,7 @@ export async function previewChecks({ browser, url, ok, vp }) {
   await page.waitForTimeout(500);
   const g = await page.evaluate(() => ({
     worlds: [...document.querySelectorAll('.gu-world')].map((w) => ({ id: w.dataset.world, open: w.querySelector('.gu-fold').getAttribute('aria-expanded'), hidden: w.querySelector('.gu-fold-body').hidden, units: [...w.querySelectorAll('.gu-unit strong')].map((u) => u.textContent) })),
-    rows: document.querySelectorAll('.gu-row').length, note: document.querySelector('.gu-body > .gu-list > .gu-note').textContent,
+    rows: document.querySelectorAll('.gu-row').length, note: document.querySelector('.gu-grouped > .gu-note').textContent,
   }));
   ok(g.worlds.length === 7 && g.worlds[0].open === 'true' && [1, 2, 3, 4, 5, 6].every((i) => g.worlds[i].open === 'false' && g.worlds[i].hidden), `${tag} list: seven worlds with lessons (Blend Bay, Endings Junction and Silent E Summit too), only the current one open (${JSON.stringify(g.worlds.map((w) => w.id + w.open))})`);
   ok(g.worlds[0].units.join() === 'Unit 2.1,Unit 2.2,Unit 2.3' && g.worlds[1].units.join() === 'Unit 2.4,Unit 2.5,Unit 2.6,Unit 2.7,Unit 2.8' && g.worlds[2].units.join() === 'Unit 2.9,Unit 2.10,Unit 2.11', `${tag} list: units group the rows (${g.worlds.map((w) => w.units.join(' ')).join(' / ')})`);
@@ -147,12 +148,12 @@ export async function previewChecks({ browser, url, ok, vp }) {
 
   ok((await page.locator('.grownups [aria-label="Train world"], .grownups [aria-label="Play recorded letter sounds"]').count()) === 0, `${tag} Grownups: no Train world or Play recorded letter sounds switch`);
   // Polish A: the header card, Progress (open), the Lessons heading and the grouped list; Reset is no longer up here but in the "Start over" card at the bottom
-  ok(await page.evaluate(() => { const b = document.querySelector('.gu-body'); return b.children[0].classList.contains('gu-hero') && b.children[1].querySelector('h2').textContent.trim() === 'Progress' && b.children[2].querySelector('h2').textContent === 'Lessons' && b.children[3].classList.contains('gu-grouped') && !b.children[2].querySelector('.gu-reset') && !b.children[3].querySelector('.gu-reset'); }), `${tag} list: the header card, Progress, the Lessons heading and the grouped list come first, with no Reset among them`);
+  ok(await page.evaluate(() => { const b = document.querySelector('.gu-body'), list = b.querySelector('.gu-grouped'); return b.children[0].classList.contains('gu-hero') && list.closest('.gu-card:not(.gu-world)').querySelector('.gu-title').textContent === 'All lessons' && !list.querySelector('.gu-reset'); }), `${tag} list: the header card comes first, the grouped list is under All lessons, with no Reset in it`);
 
   // ---- the Previews fold ----
   const fold = page.locator('.gu-fold', { hasText: 'Previews' });
   ok((await fold.count()) === 1 && (await fold.getAttribute('aria-expanded')) === 'false', `${tag}: Grownups has a closed Previews fold`);
-  ok(await page.evaluate(() => { const b = document.querySelector('.gu-body'), k = b.children; const dev = b.querySelector('.gu-devbox'); return k[k.length - 1].classList.contains('gu-version') && k[k.length - 2].classList.contains('gu-startover') && dev.lastElementChild.textContent.startsWith('Previews') && dev.nextElementSibling === k[k.length - 2]; }), `${tag}: in developer mode the Previews fold ends the Developer group, just above the Start over card and the version line`);
+  ok(await page.evaluate(() => { const b = document.querySelector('.gu-body'), k = b.children; const dev = b.querySelector('.gu-devbox'); return k[k.length - 1].classList.contains('gu-version') && k[k.length - 2] === dev && dev.lastElementChild.textContent.startsWith('Previews') && k[k.length - 3].lastElementChild.classList.contains('gu-startover'); }), `${tag}: in developer mode the Previews fold ends the Developer group, between the menu and the version line`);
   await fold.click();
   ok((await page.locator('.grownups .gu-fold-body:not([hidden]) .gu-note', { hasText: 'Try new screens before they go live.' }).count()) === 1, `${tag}: the Previews note is shown`);
   const btns = await page.locator('.preview-btn').evaluateAll((l) => l.map((b) => { const r = b.getBoundingClientRect(); return { key: b.dataset.preview, h: r.height, w: r.width }; }));

@@ -3,6 +3,7 @@
 // world records nothing (store.setPractice), and a reload opens the current world. Also: reduced motion, heat (no frames while idle),
 // fit at 360x640, 390x844 and 915x412. Screenshots go to docs/screenshots/world-visit/ with `--shots`.
 // Run alone with `node test/world-visit.mjs [--shots]`.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import { isReadable } from '../js/order.js';
 import path from 'node:path';
@@ -38,7 +39,7 @@ const gate = async (page) => {
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
 };
 const world3d = (page, id) => until(page, (w) => window.__train && !window.__train.disposed && window.__train.world === w && window.__train.frames > 0, id, 15000);
 // brings the start tunnel (-5) or the end portal (the last stop) into view and waits for its button
@@ -201,10 +202,10 @@ export async function grownupsChecks({ browser, url, ok, vp }) {
   await world3d(page, 'W2'); await settled(page);
   await gate(page);
   await page.waitForTimeout(600); // the screen's slide-in is over
-  const rows = await page.evaluate(() => [...document.querySelectorAll('.gu-worlds .gu-wrow')].map((r) => ({ id: r.dataset.world, cur: r.classList.contains('is-current'), tag: !!r.querySelector('.gu-wtag'), btn: (() => { const b = r.querySelector('button'); const x = b.getBoundingClientRect(); return { text: b.textContent, w: x.width, h: x.height, label: b.getAttribute('aria-label') }; })() })));
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.gu-worlds .gu-wrow')].map((r) => ({ id: r.dataset.world, cur: r.classList.contains('is-current'), tag: !!r.querySelector('.gu-wtag'), btn: (() => { const b = r.querySelector('.world-go'); const x = b.getBoundingClientRect(); return { text: b.textContent, w: x.width, h: x.height, label: b.getAttribute('aria-label') }; })() })));
   ok(rows.length === 2 && rows[0].id === 'W1' && rows[1].id === 'W2' && !rows[0].cur && rows[1].cur && rows[1].tag && !rows[0].tag, `${tag}: Worlds lists the two reached worlds, the current one marked (${JSON.stringify(rows.map((r) => r.id + (r.cur ? '*' : '')))})`);
   ok(rows.every((r) => r.btn.text === 'Go to this world' && r.btn.h >= 48 && r.btn.w >= 48), `${tag}: each world has a "Go to this world" button of at least 48 px`);
-  ok(await page.evaluate(() => { const b = document.querySelector('.gu-body'), k = [...b.children]; const wi = k.findIndex((c) => c.classList.contains('gu-worlds')), li = k.findIndex((c) => c.classList.contains('gu-group') && c.textContent.startsWith('Lessons')); return wi >= 0 && li === wi + 1; }), `${tag}: the Worlds section sits right before Lessons`);
+  ok(await page.evaluate(() => document.querySelector('.gu-worlds').closest('.gu-menu').dataset.menu === 'Lessons'), `${tag}: the Worlds row sits in the Lessons group`);
   const fit = await page.evaluate(() => { const r = document.querySelector('.gu-worlds').getBoundingClientRect(); return { l: r.left, r: r.right, ov: document.documentElement.scrollWidth - document.documentElement.clientWidth, wide: [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => e.className + ':' + Math.round(e.getBoundingClientRect().right)) }; });
   ok(fit.l >= 0 && fit.r <= vp.width + 0.5 && fit.ov <= baseOv + 1, `${tag}: the Worlds section fits the width ${JSON.stringify(fit)}`);
   {

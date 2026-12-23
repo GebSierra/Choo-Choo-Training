@@ -7,6 +7,7 @@
 // Browser: the Blend Bay to Endings Junction crossing, the Home of World 6, going back, New Ending, Saying Sounds with an ending car and with chunks, Couple a Car, Clap Split Glue,
 // the Tricky Sounds stops, the Review Stops, Ticket Check, Grownups, Story 6, fit and 48 px targets at three sizes, nothing plays on its own, no idle frame loop.
 // Run alone with `node test/endings-junction.mjs [--data] [--shots]`; shots go to docs/screenshots/endings-junction/.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -499,7 +500,7 @@ export async function screenChecks({ browser, url, ok }) {
     const gb = await page.locator('.home-top button').first().boundingBox();
     await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
     await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up();
-    await page.waitForSelector('.grownups', { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector('.grownups', { timeout: 15000 }).catch(() => {}); await openRows(page); // the menu starts closed
     await page.waitForTimeout(2500);
     const txt = await page.locator('body').innerText();
     const want = countReadable(Object.assign([...WJ.words, ...WJ.blendWords, ...WJ.endingWords], { blend: new Set(WJ.blendWords), ending: new Set(WJ.endingWords) }), ORDER_SOUNDS.slice(0, 47));

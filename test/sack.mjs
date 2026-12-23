@@ -1,5 +1,6 @@
 // Practicing Words (the Loading Dock game inside a lesson), the renames, and the Sound Station checkpoint checks (skipped while the line has no checkpoint).
 // Run alone with `node test/sack.mjs`, or as part of test/smoke.mjs.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -105,7 +106,7 @@ export async function renameChecks({ browser, url, ok, CUR }) {
   await g.page.waitForTimeout(900);
   const gb = await g.page.locator('.pill-hold').boundingBox();
   await g.page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await g.page.mouse.down(); await g.page.waitForTimeout(2250); await g.page.mouse.up();
-  await g.page.waitForSelector('.grownups');
+  await g.page.waitForSelector('.grownups'); await openRows(g.page); // the menu starts closed
   ok(/Choo Choo Training version/.test(await g.page.locator('.gu-version').innerText()), 'Grownups shows "Choo Choo Training version"');
   ok(g.errors.length === 0, `rename grownups: errors ${g.errors.join(' | ')}`);
   await g.ctx.close();
@@ -172,7 +173,7 @@ export async function sackGrownupsChecks({ browser, url, ok }) {
   await page.waitForTimeout(700);
   const hold = async () => { const gb = await page.locator('.pill-hold').boundingBox(); await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await page.mouse.down(); await page.waitForTimeout(2250); await page.mouse.up(); };
   await hold();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
   const rows = page.locator('.gu-world .gu-row');
   ok((await rows.count()) === NODES, `Grownups lists every lesson and stop (${NODES})`);
   ok(/Practice again/.test(await rows.nth(at).innerText()) && (await rows.nth(at).innerText()).includes(K.title), `Grownups shows the ${K.title} result`);

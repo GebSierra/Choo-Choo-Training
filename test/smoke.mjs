@@ -1,3 +1,4 @@
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { audit } from './audit.mjs';
@@ -376,18 +377,23 @@ ok(allSpoken.every((t) => { const z = t.trim().toLowerCase().replace(/[^a-z]/g, 
   ok(gp.length === 0, gp.join(' | '));
   await page.screenshot({ path: path.join(OUT, 'grownups-pixel7.png'), fullPage: true });
   ok((await page.locator('.gu-pill').count()) === Object.values(CUR.sounds).filter((s) => s.clip).length, 'clip status lists only the sounds that have a clip');
+  // The menu: five groups, every row closed; each row says what is chosen now.
+  { const groups = await page.locator('.gu-group').allTextContents(); ok(groups.join() === 'Your child,Lessons,Sound and screen,Help,Reset', `Grownups: the groups in order (${groups.join()})`);
+    const r = await page.locator('.gu-fold[aria-controls]:not(.gu-world-head)').evaluateAll((l) => l.map((b) => ({ t: b.textContent, open: b.getAttribute('aria-expanded'), hidden: document.getElementById(b.getAttribute('aria-controls')).hidden })));
+    ok(r.length >= 15 && r.every((x) => x.open === 'false' && x.hidden), `Grownups: every row starts closed (${r.length})`);
+    ok((await page.locator('.gu-fold', { hasText: 'Previews' }).count()) === 0, 'Grownups: no Previews row'); }
+  await openRows(page);
   // Voice choice persists.
   await page.selectOption('.gu-select', 'g-us');
   await page.locator('[aria-label="Speaking speed"]').evaluate((el) => { el.value = 1.05; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.click('.gu-switch');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('reading.v1')).settings);
   ok(saved.voiceURI === 'g-us' && saved.rate === 1.05 && saved.autoSpeak === true, 'voice, rate and auto-speak persist (auto-speak starts off, the tap turned it on) ' + JSON.stringify(saved));
-  // Polish A: Progress starts OPEN; "The thinking behind this app", "Recorded sounds", "Levels" and "All the sounds" start closed; there is no Previews fold (it shows only in developer mode); a tap opens one, and "Test voice" sits right under Speed.
-  const folds = page.locator('.gu-fold:not(.gu-world-head)');
-  ok((await folds.count()) === 6 && (await folds.evaluateAll((l) => l.every((b) => { const open = b.textContent.includes('Progress'); return b.getAttribute('aria-expanded') === String(open) && document.getElementById(b.getAttribute('aria-controls')).hidden === !open; }))), 'Grownups: Progress starts open, the five reference cards start closed, and there is no Previews fold');
   ok(await page.evaluate(() => { const r = document.querySelector('[aria-label="Speaking speed"]').closest('label'); return r.nextElementSibling && r.nextElementSibling.textContent.includes('Test voice'); }), 'Grownups: Test voice sits directly under Speed');
   ok((await page.locator('[aria-label="Play sounds"]').count()) === 1, 'Grownups: the sound-effects switch is labelled "Play sounds"');
+  ok(/speed 1\.05/.test(await page.locator('.gu-fold', { hasText: 'Voice' }).first().innerText()), 'Grownups: the Voice row shows the new speed');
   const recorded = page.locator('.gu-fold', { hasText: 'Recorded sounds' });
+  await recorded.click(); // close it, to see a tap open it
   await recorded.click();
   ok((await recorded.getAttribute('aria-expanded')) === 'true' && (await page.locator('.gu-pill').first().isVisible()), 'Grownups: a tap on "Recorded sounds" opens it');
   ok(saved.playSounds === true && saved.trainWorld === true && saved.migrated1912 === true, 'Grownups: recorded sounds and the railway are on by default, with the migration flag set');
@@ -428,7 +434,7 @@ ok(allSpoken.every((t) => { const z = t.trim().toLowerCase().replace(/[^a-z]/g, 
   const gb = await page.locator('.pill-hold').boundingBox();
   await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
   await page.mouse.down(); await page.waitForTimeout(2250); await page.mouse.up();
-  await page.waitForSelector('.grownups');
+  await page.waitForSelector('.grownups'); await openRows(page); // the menu starts closed
   await page.waitForTimeout(500);
   await page.click('.gu-head .icon-btn');
   await page.waitForSelector('.home');

@@ -1,6 +1,7 @@
 // Review Stops (checkpoint kind "review", ids v1 to v9: v1 to v5 as before, v6 after lesson 6, v7 to v9 in World 3): placement, content (only games and review of taught letters, nothing new),
 // the hold on the train (and no hold for stops the child is already past), unlocking, the saved result, no spurious rides, fit at three phone
 // sizes and heat. Run alone with `node test/review-stops.mjs [--shots]`; shots go to docs/screenshots/review-stops/.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -321,7 +322,7 @@ export async function homeChecks({ browser, url, ok }) {
   await g.page.waitForTimeout(700);
   const gb = await g.page.locator('.pill-hold').boundingBox();
   await g.page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2); await g.page.mouse.down(); await g.page.waitForTimeout(2250); await g.page.mouse.up();
-  await g.page.waitForSelector('.grownups');
+  await g.page.waitForSelector('.grownups'); await openRows(g.page); // the menu starts closed
   const rows = await g.page.locator('.gu-row').allInnerTexts();
   ok(await g.page.locator('.gu-world').count() === 7, 'grownups: with Green Valley done all seven worlds that have lessons are listed (Blend Bay, Endings Junction and Silent E Summit too)');
   ok(rows.filter((r) => r.includes('Review Stop')).length === 17 && rows.some((r) => r.includes('Read It Again')) && !rows.some((r) => /Smooth/.test(r)), `grownups: seventeen Review Stops and Read It Again are listed (${rows.length} rows)`);

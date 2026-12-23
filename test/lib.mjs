@@ -121,3 +121,6 @@ export const buttonReachable = (page, btnSel, cardSel) => page.evaluate(([b, c])
 // The phone's larger system text, simulated: the text grows 30 percent while the viewport stays the same.
 export const BIG_TEXT_CSS = '.wc-text, .cp-label, .cp-field > span, .first-card.meet h2 { zoom: 1.3; }';
 export const FIT_SIZES = [[412, 730], [360, 640], [390, 844], [915, 412]];
+
+// Grownups is a menu of closed rows. Opens every row (not the worlds inside All lessons), so a test can reach the controls.
+export const openRows = (page) => page.evaluate(() => { for (const b of document.querySelectorAll('.gu-menu > .gu-card > .gu-h2 > .gu-fold[aria-expanded="false"]')) b.click(); });

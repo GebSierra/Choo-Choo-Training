@@ -1,5 +1,6 @@
 // The grown-up's strip: short lines under the activity, never over it.
 // Run alone with `node test/script.mjs`, or as part of test/smoke.mjs.
+import { openRows } from './lib.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPEECH_STUB } from './stubs.mjs';
@@ -176,6 +177,7 @@ export async function grownupsScriptChecks({ browser, url, ok }) {
   await page.mouse.down(); await page.waitForTimeout(2250); await page.mouse.up();
   await page.waitForSelector('.grownups');
   await page.waitForTimeout(400);
+  await openRows(page);
   const setting = () => page.evaluate(() => JSON.parse(localStorage.getItem('reading.v1')).settings.fullInstructions);
   ok((await page.getAttribute('[aria-label="Always show full instructions"]', 'aria-checked')) === 'false' && !(await setting()), 'Grownups: "Always show full instructions" is off by default');
   await page.click('[aria-label="Always show full instructions"]');

@@ -2799,3 +2799,20 @@ button.scene-tunnel.tappable:focus-visible { outline: 4px solid var(--violet); o
   .script-strip .script-text { display: flex; gap: 20px; align-items: flex-start; font-size: 17px; }
   .script-strip .coach-row { display: block; flex: 1 1 auto; margin: 0; }
 }
+/* Grownups: a menu. Each group is a heading over one white card of rows; a row opens in place (js/screens/grownups.js). */
+h2.gu-group { font-size: 20px; font-weight: 900; padding: 10px 6px 0; margin: 0 0 -6px; }
+.gu-menu { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 2px 16px; min-width: 0; }
+.gu-menu > .gu-card { background: none; border-radius: 0; box-shadow: none; padding: 0; gap: 0; }
+.gu-menu > .gu-card + .gu-card { border-top: 2px solid #ECEEF8; }
+.gu-menu > .gu-card > .gu-h2 { font-size: 18px; font-weight: 800; }
+.gu-menu > .gu-card > .gu-h2 > .gu-fold { min-height: 64px; }
+.gu-menu > .gu-card > .gu-fold-body, .gu-menu > .gu-card > .gu-account { padding: 4px 0 18px; min-width: 0; }
+.gu-menu > .gu-card > .gu-h2:not(:has(.gu-fold)) { min-height: 64px; }
+.gu-fold-words { display: grid; min-width: 0; line-height: 1.25; text-align: left; }
+.gu-val { color: var(--muted); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; } .gu-val[hidden] { display: none; }
+.gu-fold.gu-place-btn .icon:last-child { transform: rotate(-90deg); }
+.gu-menu .gu-world { box-shadow: none; background: #F7F8FD; padding: 12px; }
+.gu-menu > .gu-startover { border-left: 0; border-right: 0; border-bottom: 0; } .gu-menu > .gu-startover:first-child { border-top: 0; } .gu-menu > .gu-card + .gu-startover { border-top: 2px solid #ECEEF8; }
+.gu-menu > .gu-card, .gu-menu > .gu-card > .gu-fold-body, .gu-menu .gu-fold-body > * { min-width: 0; } .gu-menu > .gu-card, .gu-menu > .gu-card > .gu-fold-body { grid-template-columns: minmax(0, 1fr); }
+.gu-menu > .gu-startover { margin-top: 0; }
+.gu-credit { overflow-wrap: anywhere; }
