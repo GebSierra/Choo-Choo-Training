@@ -43,7 +43,11 @@ export function nextTip(store, tips) {
   return pick;
 }
 
-export async function loadTips() {
+let loaded = null; // the list is read once; the lesson page asks for it early, so its card is there from the first frame
+export function loadTips() {
+  return (loaded ||= readTips().then((t) => { if (!t.length) loaded = null; return t; }));
+}
+async function readTips() {
   try {
     const res = await fetch('data/tips.json');
     if (!res.ok) throw new Error(res.status);

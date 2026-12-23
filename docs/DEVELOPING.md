@@ -18,3 +18,11 @@ The tests need Playwright with Chromium. They fail on any console error and save
 | An activity's screen | `js/screens/tasks/` |
 
 Before a release, raise the version in `js/version.js`, `package.json` and `CACHE_VERSION` in `sw.js` together. A new file must also be added to the list in `sw.js`, or it will be missing offline.
+
+## Speed
+
+- `index.html` draws the opening picture (`#splash`) before any other file arrives. `js/app.js` removes it when the first screen is ready.
+- Home's code comes first. The other screens are loaded with `import()` right after it (`SCREENS` in `js/app.js`).
+- After adding or moving a module that Home uses, run `node tools/preload.mjs`. It rewrites the preload list in `index.html`.
+- `vendor/three/three.module.min.js` holds only the parts of three.js the app uses. `tools/three-names.mjs` says how to rebuild it.
+- `node test/check-content.mjs` fails if either list is out of date.

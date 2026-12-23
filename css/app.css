@@ -2816,3 +2816,74 @@ h2.gu-group { font-size: 20px; font-weight: 900; padding: 10px 6px 0; margin: 0 
 .gu-menu > .gu-card, .gu-menu > .gu-card > .gu-fold-body, .gu-menu .gu-fold-body > * { min-width: 0; } .gu-menu > .gu-card, .gu-menu > .gu-card > .gu-fold-body { grid-template-columns: minmax(0, 1fr); }
 .gu-menu > .gu-startover { margin-top: 0; }
 .gu-credit { overflow-wrap: anywhere; }
+
+/* ---- 1.10: one look from the railway to the lesson page to the activities ---- */
+/* The lesson page wears the practice world: sky, hills, a station sign for its title and the same yellow button as Next. */
+.lesson-overview.practice-world { color: var(--pw-brown); }
+.lesson-overview.practice-world .icon-btn { width: 48px; height: 48px; justify-self: center; color: var(--pw-paper); background: linear-gradient(to bottom, var(--pw-wood-lt), var(--pw-wood)); border: 3px solid var(--pw-wood-dk); box-shadow: 0 3px 0 var(--pw-wood-dk), inset 0 2px 0 rgba(255,255,255,.28); }
+.lesson-overview.practice-world .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pw-wood-dk); }
+.lesson-overview.practice-world .lo-title h1 { display: inline-block; padding: 5px 24px 6px; font-size: 26px; font-weight: 900; line-height: 1.15; background: var(--pw-paper); border: 3px solid var(--pw-wood); border-radius: 16px; box-shadow: 0 4px 0 var(--pw-wood-dk), inset 0 0 0 2px #FFFAEC; }
+.lesson-overview.practice-world .lo-title p { margin-top: 12px; color: var(--ink); font-weight: 700; text-wrap: balance; }
+.lesson-overview.practice-world .cards-fade { background: none; }
+.lesson-overview.practice-world .cards-wrap:not(.at-end) .cards-scroll { -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,.25), #000 44px); mask-image: linear-gradient(to left, rgba(0,0,0,.25), #000 44px); }
+.lesson-overview.practice-world .task-card { box-shadow: 0 0 0 4px #FFF8E8, 0 0 0 6px rgba(168,122,69,.5), 0 12px 18px rgba(30,60,40,.22); }
+.lesson-overview.practice-world .lo-foot { background: none; }
+.lesson-overview.practice-world .start-btn { background: linear-gradient(to bottom, #FFDB6A, #FFBF30) !important; color: #3B2A12; border-radius: 24px; box-shadow: 0 6px 0 #B87A10, 0 12px 18px rgba(60,40,10,.3), inset 0 2px 0 rgba(255,255,255,.5); }
+.lesson-overview.practice-world .start-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #B87A10, inset 0 2px 0 rgba(255,255,255,.5); }
+/* The tip stands in the page between the steps and Start, so it covers neither. */
+@media (orientation: portrait) {
+  .lesson-overview .lo-foot { order: 2; }
+  .lesson-overview .tip-card.lesson-tip { position: relative; left: auto; bottom: auto; transform: none; order: 1; justify-self: center; align-self: center; margin: 4px 0; flex: 0 0 auto; border: 2px solid var(--pw-paper-edge, #D9B77A); border-radius: 18px; background: #FFF4D6; box-shadow: 0 3px 0 rgba(122,82,48,.3); grid-template-columns: 44px 1fr; padding: 12px 12px 6px; }
+  .lesson-overview .lesson-tip .tip-pip svg { width: 44px; }
+  .lesson-overview .lesson-tip .tip-title { color: #7A5230; font-size: 17px; }
+  .lesson-overview .lesson-tip .tip-close { margin-top: -6px; background: none; }
+  .lesson-overview:has(.lesson-tip:not(.closing)) .cards-wrap .task-card { height: clamp(270px, calc(100dvh - 500px), 620px); min-height: 270px; }
+}
+@media (orientation: portrait) and (max-width: 699px) {
+  /* New Sound: the three example pictures fit side by side, whole, instead of running off two edges. */
+  .new-letter .word-strip { gap: 10px; }
+  .new-letter .word-tile { width: calc((100% - 20px) / 3); min-width: 88px; padding: 6px 6px 8px; border-radius: 18px; }
+  .new-letter .word-tile .pic { width: 100%; height: auto; aspect-ratio: 1; }
+}
+/* The activity card: a clean, lit surface in the activity's colour. No stripes, and no dark lower edge. */
+.practice-world .task-stage { background-image: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.34), rgba(255,255,255,0) 70%); }
+.practice-world .task-stage.on-dark { background-image: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.2), rgba(255,255,255,0) 70%); }
+@media (max-width: 430px) { .finish .btn.practice { font-size: 17px; padding: 0 12px; white-space: nowrap; } }
+@media (orientation: portrait) and (max-width: 699px) {
+  .lesson-overview:has(.lesson-tip:not(.closing)) .card-art { top: 14px; height: 130px; transform: scale(.72); transform-origin: 50% 50%; }
+  .lesson-overview:has(.lesson-tip:not(.closing)) .chips { flex-wrap: nowrap; overflow: hidden; }
+  .lesson-overview:has(.lesson-tip:not(.closing)) .chip { padding: 0 10px; }
+}
+/* Watch My Mouth sits in the middle of its card, like the other activities. */
+.practice-world .proto.mouth-task { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+/* The backdrop rules above make every child of a practice world a positioned box; the parts of this page that stick or float keep doing so. */
+.lesson-overview.practice-world { overflow: visible; }
+.lesson-overview.practice-world > .lo-foot { position: sticky; z-index: 5; }
+.lesson-overview.practice-world > .tip-card { z-index: 14; }
+.lesson-overview .big-glyph.pair { flex-wrap: wrap; justify-content: center; }
+@media (orientation: landscape) {
+  .lesson-overview.practice-world { overflow: hidden; }
+  .lesson-overview.practice-world > .lo-foot, .lesson-overview.practice-world > .tip-card { position: fixed; }
+  .lesson-overview.practice-world .cards-wrap:not(.at-end) .cards-scroll { -webkit-mask-image: none; mask-image: none; }
+  .lesson-overview.practice-world .cards-scroll { padding-top: 10px; }
+  .lesson-overview.practice-world .lo-title p { margin-top: 6px; }
+}
+/* A short phone: smaller art, so it never touches the card's title. With a tip, Start comes first and the tip waits below it. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .lesson-overview .card-art { top: 20px; height: 130px; transform: scale(.72); }
+  .cards-wrap .task-card { height: clamp(270px, calc(100dvh - 318px), 500px); min-height: 270px; }
+  .lesson-overview:has(.lesson-tip:not(.closing)) .cards-wrap .task-card { height: clamp(270px, calc(100dvh - 330px), 500px); }
+  .lesson-overview:has(.lesson-tip) > .lo-foot { order: 1; position: relative; padding-bottom: 12px; }
+  .lesson-overview .tip-card.lesson-tip { order: 2; margin-bottom: 20px; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  .lesson-overview:has(.lesson-tip:not(.closing)) .cards-wrap .task-card { height: clamp(420px, calc(100dvh - 470px), 700px); }
+  .lesson-overview:has(.lesson-tip:not(.closing)) .card-art { top: 70px; }
+  .lesson-overview .tip-card.lesson-tip { width: min(620px, calc(100% - 64px)); }
+}
+@media (orientation: portrait) and (min-height: 761px) {
+  .lesson-overview.practice-world:has(.lesson-tip) > .lo-foot { position: relative; } /* a long tip makes the page longer; it never slides under Start */
+}
+@media (orientation: portrait) and (min-height: 761px) and (max-width: 699px) {
+  .lesson-overview:has(.lo-note):has(.lesson-tip:not(.closing)) .cards-wrap .task-card { height: clamp(270px, calc(100dvh - 552px), 560px); }
+}
