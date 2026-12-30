@@ -7,6 +7,7 @@ import { wordPartsOf } from '../order.js';
 import { richText, letterText } from '../letters.js';
 import { tipCard, nextTip, loadTips } from '../components/tip-card.js';
 import { heartSvg } from './tasks/heart.js';
+import { landscape } from './practice-world.js';
 import { engineSvg, crateSvg, signalSvg, wagonSvg } from '../art/train2d.js';
 
 // Little illustrations for the task cards, drawn from our own shapes and emoji.
@@ -32,7 +33,7 @@ function illustration(task, lesson, curriculum) {
   return wrap;
 }
 
-export function lessonScreen(ctx, n) {
+export async function lessonScreen(ctx, n) {
   const { store, router, curriculum, speech } = ctx;
   const lesson = lessonByNumber(curriculum, n);
   if (!lesson || !store.isUnlocked(lesson.number)) { queueMicrotask(() => router.replace('/home')); return h('div'); }
@@ -46,7 +47,7 @@ export function lessonScreen(ctx, n) {
 
   const header = h('header', { class: 'lo-head' },
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Back', onclick: () => router.back() }, icon('back', 28)),
-    h('div', { class: 'lo-title' }, h('h1', {}, `Lesson ${lesson.number}`, store.isRedone(lesson.number) ? h('span', { class: 'lo-star', role: 'img', 'aria-label': 'Finished again' }, '★') : null), h('p', {}, richText(sound.alt ? `Today: ${spellings(sound).join(' and ')} make the same sound, ${soundPhrase(sound)}.` : sound.pattern === 'split' ? `Today: the silent e, as in ${sound.forms[0].asIn}.` : sound.pattern === 'open' ? 'Today: vowels at the end of a word, as in go.' : sound.pattern ? 'Today: short and long vowels together.' : sound.part === 'ending' ? `Today: the word ending ${sound.parts[0].asIn ? '-' + sound.parts[0].asIn.slice(wordPartsOf(sound.parts[0].asIn).parts[0].length) : ''}, as in ${sound.parts[0].asIn}.` : sound.part === 'chunk' ? `Today: bigger words, as in ${sound.parts[0].asIn}.` : sound.part ? 'Today: endings and bigger words together.' : `Today: the sound ${soundPhrase(sound)}.${sound.hold === false && sound.doNotSay ? ` Quick, not “${sound.doNotSay.split(' ')[0]}”.` : ''}`, { every: true }))),
+    h('div', { class: 'lo-title' }, h('h1', {}, `Lesson ${lesson.number}`, store.isRedone(lesson.number) ? h('span', { class: 'lo-star', role: 'img', 'aria-label': 'Finished again' }, '★') : null), h('p', {}, richText(sound.blend ? `Today: two sounds glided together, as in ${sound.pairs.slice(0, 2).map((q) => q.asIn).filter((w, k, l) => l.indexOf(w) === k).join(' and ')}.` : sound.alt ? `Today: ${spellings(sound).join(' and ')} make the same sound, ${soundPhrase(sound)}.` : sound.pattern === 'split' ? `Today: the silent e, as in ${sound.forms[0].asIn}.` : sound.pattern === 'open' ? 'Today: vowels at the end of a word, as in go.' : sound.pattern ? 'Today: short and long vowels together.' : sound.part === 'ending' ? `Today: the word ending ${sound.parts[0].asIn ? '-' + sound.parts[0].asIn.slice(wordPartsOf(sound.parts[0].asIn).parts[0].length) : ''}, as in ${sound.parts[0].asIn}.` : sound.part === 'chunk' ? `Today: bigger words, as in ${sound.parts[0].asIn}.` : sound.part ? 'Today: endings and bigger words together.' : `Today: the sound ${soundPhrase(sound)}.${sound.hold === false && sound.doNotSay ? ` Quick, not “${sound.doNotSay.split(' ')[0]}”.` : ''}`, { every: true }))),
     speakButton({ speech, getParts: () => introParts(lesson, store), label: 'Hear the lesson intro', accent }));
 
   const cards = tasks.map((t, i) => {
@@ -80,16 +81,17 @@ export function lessonScreen(ctx, n) {
   // A lesson with something the grown-up should know first: it is read here, before the activities, so nothing long shows during them.
   const note = sound.parentNote ? h('details', { class: 'lo-note' }, h('summary', {}, 'For you, before you start'), h('p', {}, richText(sound.parentNote))) : null;
   if (note) note.addEventListener('toggle', () => { if (note.open) note.scrollIntoView({ block: 'center' }); });
-  const root = h('div', { class: 'lesson-overview' }, header, wrap, note, h('footer', { class: 'lo-foot' }, start));
+  // The same sky, hills and wooden signs as the activities (css "practice world"), in the colours of this lesson's world.
+  const themed = !!lesson.world && store.settings.newPractice === true;
+  const root = h('div', { class: 'lesson-overview' + (themed ? ' practice-world' : ''), dataset: themed ? { world: lesson.world } : {} }, themed ? landscape() : null, header, wrap, note, h('footer', { class: 'lo-foot' }, start));
   // "Did you know?": the first time this lesson is opened from the Home (not when coming back from a task), the tip card shows over
-  // the overview and stays until its X is tapped. window.__noTips is the test/developer switch. Never on a task screen: the card
+  // the steps and stays until its X is tapped. window.__noTips is the test/developer switch. Never on a task screen: the card
   // lives inside this screen and goes with it.
   if (ctx.lessonTipFor !== n && !window.__noTips) {
     ctx.lessonTipFor = n;
-    loadTips().then((tips) => {
-      const show = () => { if (!root.isConnected) return; const tip = nextTip(store, tips); if (tip) tipCard({ host: root, tip, gotIt: false, className: 'lesson-tip' }); };
-      if (root.isConnected) show(); else setTimeout(show, 60);
-    });
+    // In the page, under the steps: it never lies over them.
+    const tip = nextTip(store, await Promise.race([loadTips(), new Promise((r) => setTimeout(() => r([]), 400))])); // a slow connection never holds the lesson back
+    if (tip) tipCard({ host: root, tip, gotIt: false, className: 'lesson-tip' });
   }
   cards.forEach((c, i) => animate(c, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 140 + i * 40 }));
   return root;

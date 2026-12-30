@@ -688,3 +688,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const bad = [...walk('js'), ...walk('data')].filter((f) => /\.(js|json)$/.test(f) && /practis(e|ed|ing)\b/i.test(fs2.readFileSync(f, 'utf8')));
   if (bad.length) { console.log(`FAIL: "practise" (British spelling) found in ${bad.join(', ')}; use "practice"`); process.exitCode = 1; }
 }
+
+// The preload list in index.html and the trimmed three.js file must match what the code imports.
+{
+  const { spawnSync } = await import('node:child_process');
+  for (const t of ['tools/preload.mjs', 'tools/three-names.mjs']) { const r = spawnSync(process.execPath, [t, '--check'], { encoding: 'utf8' }); if (r.status !== 0) { console.log('FAIL: ' + (r.stderr || r.stdout).trim()); process.exitCode = 1; } }
+}

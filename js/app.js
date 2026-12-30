@@ -2,26 +2,43 @@ import { createStore } from './store.js';
 import { createRouter, watchBackButton } from './router.js';
 import { isNative } from './platform.js';
 import { homeScreen } from './screens/home.js';
-import { lessonScreen } from './screens/lesson.js';
 import { createSpeech } from './speech.js';
 import { sfx } from './sfx.js';
 import { music } from './music.js';
-import { grownupsScreen } from './screens/grownups.js';
-import { taskScreen } from './screens/task.js';
-import { finishScreen, checkpointFinishScreen } from './screens/finish.js';
-import { checkpointScreen } from './screens/checkpoint.js';
-import { reviewTaskScreen } from './screens/review.js';
 import { createAccount } from './account.js';
-import { signinScreen } from './screens/signin.js';
 import { handoffOut, handoffIn } from './handoff.js';
 import { initMember } from './member.js';
 import { practiceFor } from './visit.js';
+import { loadTips } from './components/tip-card.js';
+
+// Home comes first: the other screens' code is not part of the first download. It is fetched as soon as the first screen is up
+// (warm, below), so it is there before a finger is.
+const SCREENS = {
+  lesson: () => import('./screens/lesson.js'),
+  task: () => import('./screens/task.js'),
+  finish: () => import('./screens/finish.js'),
+  checkpoint: () => import('./screens/checkpoint.js'),
+  review: () => import('./screens/review.js'),
+  grownups: () => import('./screens/grownups.js'),
+  signin: () => import('./screens/signin.js'),
+};
+const from = (load, name) => (...a) => load().then((m) => m[name](...a));
 
 const GOOGLE_ERROR = "Google sign-in didn't finish. Please try again.";
+
+// The opening picture (index.html) goes when the first screen is there.
+function hideSplash() {
+  const s = document.getElementById('splash');
+  if (!s || s.classList.contains('gone')) return;
+  s.classList.add('gone');
+  setTimeout(() => s.remove(), 260);
+}
 
 async function boot() {
   if (handoffOut()) return; // an old address: the page is being sent to the app address with the progress
   const root = document.getElementById('app');
+  const lessons = fetch('data/curriculum.json'); // asked for now, so it arrives while the account is being renewed
+  lessons.catch(() => {}); // a failure is handled below, where it is awaited
   const store = createStore();
   handoffIn(store); // arriving from an old address: take its progress (before sign-in and sync)
   const account = createAccount({ store });
@@ -48,11 +65,11 @@ async function boot() {
       try { await Promise.race([code ? account.completeOAuthCode(code) : account.completeOAuthTokens(oauthTokens), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]); } catch (e) { oauthError = e && e.code === 'offline' ? e.message : GOOGLE_ERROR; }
     }
     await Promise.race([account.start(), new Promise((r) => setTimeout(r, 2500))]);
-    if (resetToken || linkError || oauthError || account.required()) await new Promise((done) => root.append(signinScreen({ account, store, onDone: done, mode: resetToken ? 'reset' : 'signin', resetToken, notice: linkError, error: oauthError })));
+    if (resetToken || linkError || oauthError || account.required()) { const { signinScreen } = await SCREENS.signin(); await new Promise((done) => { hideSplash(); root.append(signinScreen({ account, store, onDone: done, mode: resetToken ? 'reset' : 'signin', resetToken, notice: linkError, error: oauthError })); }); }
   }
   let curriculum;
   try {
-    const res = await fetch('data/curriculum.json');
+    const res = await lessons;
     if (!res.ok) throw new Error(res.status);
     curriculum = await res.json();
   } catch (e) {
@@ -65,6 +82,7 @@ async function boot() {
     btn.addEventListener('click', () => location.reload());
     card.append(msg, btn);
     root.replaceChildren(card);
+    hideSplash();
     return;
   }
   const speech = createSpeech({ store, curriculum });
@@ -79,13 +97,13 @@ async function boot() {
   const hashPath = () => location.hash.replace(/^#/, '') || '/home';
   const routes = [
     { re: /^\/home$/, screen: homeScreen },
-    { re: /^\/lesson\/(\d+)$/, screen: lessonScreen },
-    { re: /^\/lesson\/(\d+)\/task\/(\d+)$/, screen: taskScreen },
-    { re: /^\/lesson\/(\d+)\/finish$/, screen: finishScreen },
-    { re: /^\/checkpoint\/([\w-]+)$/, screen: checkpointScreen },
-    { re: /^\/checkpoint\/([\w-]+)\/task\/(\d+)$/, screen: reviewTaskScreen },
-    { re: /^\/checkpoint\/([\w-]+)\/finish$/, screen: checkpointFinishScreen },
-    { re: /^\/grownups$/, screen: grownupsScreen },
+    { re: /^\/lesson\/(\d+)$/, screen: from(SCREENS.lesson, 'lessonScreen') },
+    { re: /^\/lesson\/(\d+)\/task\/(\d+)$/, screen: from(SCREENS.task, 'taskScreen') },
+    { re: /^\/lesson\/(\d+)\/finish$/, screen: from(SCREENS.finish, 'finishScreen') },
+    { re: /^\/checkpoint\/([\w-]+)$/, screen: from(SCREENS.checkpoint, 'checkpointScreen') },
+    { re: /^\/checkpoint\/([\w-]+)\/task\/(\d+)$/, screen: from(SCREENS.review, 'reviewTaskScreen') },
+    { re: /^\/checkpoint\/([\w-]+)\/finish$/, screen: from(SCREENS.finish, 'checkpointFinishScreen') },
+    { re: /^\/grownups$/, screen: from(SCREENS.grownups, 'grownupsScreen') },
     // Easter egg (docs/NEXT.md item 8): Fishing with Pip, opened by three quick taps on a river on the 3D Home. Loaded with import() on the
     // third tap; its file is not precached (it is cached on first use) and nothing else links here.
     { re: /^\/fishing$/, screen: (...a) => import('./screens/fishing.js').then((m) => m.fishingScreen(...a)) },
@@ -113,6 +131,9 @@ async function boot() {
   for (const r of routes) { const screen = r.screen; r.screen = (c, ...a) => { store.setPractice(practiceFor(c, hashPath())); return screen(c, ...a); }; }
   ctx.router = createRouter(root, routes, ctx);
   await ctx.router.start();
+  hideSplash();
+  setTimeout(() => { for (const k of ['lesson', 'task', 'finish', 'checkpoint', 'review', 'grownups']) SCREENS[k]().catch(() => {}); }, 250);
+  setTimeout(loadTips, 1200); // the lesson page's tip, ready before it is asked for
   watchBackButton(ctx.router);
   if (!isNative && 'serviceWorker' in navigator) {
     // A new service worker takes over: reload, but only when the parent next returns to Home, never mid-task.
@@ -120,7 +141,8 @@ async function boot() {
     let updated = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) updated = true; });
     addEventListener('hashchange', () => { if (updated && location.hash === '#/home') location.reload(); });
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // The offline copy is several MB, so it is fetched once the first screen is up and has had a moment, not in competition with it.
+    setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000);
   }
 }
-boot();
+boot().catch((e) => { console.error(e); if (window.__splashFailed) window.__splashFailed(); });

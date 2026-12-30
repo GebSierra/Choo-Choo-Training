@@ -1,6 +1,6 @@
 // Service worker: precache the app shell and everything the three lessons use, then serve cache-first.
 // Bump CACHE_VERSION whenever any file below changes, or installed copies keep the old files.
-const CACHE_VERSION = 'reading-v1.9.52';
+const CACHE_VERSION = 'reading-v1.10.0';
 
 const APP_FILES = [
   './', 'index.html', 'manifest.webmanifest',
@@ -70,8 +70,9 @@ OPTIONAL_FILES.push(...['milk', 'moon', 'sun', 'sock', 'fish', 'fox', 'apple', '
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    // cache: 'reload' skips the browser's HTTP cache, so a new version never precaches stale files.
-    const fresh = (f) => new Request(f, { cache: 'reload' });
+    // cache: 'no-cache' asks the server about every file, so a new version never precaches stale files, but a file that has not changed
+    // is only confirmed, not downloaded again: an update costs a family the changed files, not all of them.
+    const fresh = (f) => new Request(f, { cache: 'no-cache' });
     // The app's own files are all or nothing; a picture tile that fails is fetched later, when it is first needed.
     await cache.addAll(APP_FILES.filter((f) => !f.endsWith('.webp')).map(fresh));
     await Promise.allSettled(APP_FILES.filter((f) => f.endsWith('.webp')).map((f) => cache.add(fresh(f))));
@@ -96,18 +97,18 @@ self.addEventListener('fetch', (event) => {
   if (/^\/(auth|rest)\/v1\//.test(url.pathname)) return; // and never cache account calls, even through a same-origin proxy
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    // Content: network first (2.5 s, then the cache), so edits show up when online and a bad connection does not hang.
+    // Content: the cached copy at once, so opening the app never waits for the network, and a fresh copy fetched behind it for next time.
     if (url.pathname.endsWith('/data/curriculum.json')) {
-      const stop = new AbortController();
-      const timer = setTimeout(() => stop.abort(), 2500);
-      try {
-        const res = await fetch(req, { signal: stop.signal, cache: 'no-cache' });
-        clearTimeout(timer);
+      const get = fetch(req, { cache: 'no-cache' }).then(async (res) => {
         // Only a good JSON answer replaces the cached copy (not a hosting error page or a captive portal).
         if (!res.ok || !/json/i.test(res.headers.get('content-type') || '')) throw new Error('not the curriculum');
-        event.waitUntil(cache.put(req, res.clone()));
+        await cache.put(req, res.clone());
         return res;
-      } catch { clearTimeout(timer); const hit = await cache.match(req); if (hit) return hit; throw new Error('offline'); }
+      });
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (!hit) return get;
+      event.waitUntil(get.catch(() => {}));
+      return hit;
     }
     const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;

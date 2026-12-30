@@ -43,7 +43,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const { ctx, page, errors } = await open(browser, url, VP);
   await page.evaluate(() => { location.hash = '#/lesson/3'; });
   await page.waitForSelector('.lesson-overview');
-  ok(await until(page, () => !!document.querySelector('.lesson-overview .tip-card.in'), null, 8000), 'the tip card shows over the lesson overview');
+  ok(await until(page, () => !!document.querySelector('.lesson-overview .tip-card.in'), null, 8000), 'the tip card shows on the lesson overview');
   await page.waitForTimeout(500);
   const a = await card(page);
   ok(a && a.id === TIPS[0].id && a.title === 'Did you know?' && a.text === TIPS[0].text && a.op === '1' && a.inOverview, `it is the first tip, titled "Did you know?" (${a && a.id})`);
@@ -52,6 +52,7 @@ fs.mkdirSync(OUT, { recursive: true });
   ok(a.x.r >= a.r.r - 24 && a.x.b >= a.r.b - 24 && a.x.t >= a.textBottom - 2, `the X is at the bottom right of the card, under the text (${JSON.stringify(a.x)} in ${JSON.stringify(a.r)})`);
   ok(a.r.l >= 0 && a.r.r <= a.vw && a.r.t >= 0 && a.r.b <= a.vh, 'the card fits the screen');
   ok(a.r.b <= a.startTop + 1, `the card leaves the big Start button free (card bottom ${Math.round(a.r.b)}, Start top ${Math.round(a.startTop)})`);
+  ok(await page.evaluate(() => { const t = document.querySelector('.tip-card').getBoundingClientRect(), c = document.querySelector('.cards-wrap').getBoundingClientRect(); return t.top >= c.bottom - 1; }), 'the card stands under the steps: it covers none of them');
   await page.screenshot({ path: path.join(OUT, 'tip-card-lesson.png') });
   ok((await page.evaluate(() => window.__spoken.length)) === 0, 'the phone does not speak the tip');
   // only the X dismisses it
