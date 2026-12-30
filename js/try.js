@@ -124,7 +124,7 @@ const potPicture = () => scene('Sam with a mop. A pot has tipped off a high shel
 const mudPicture = () => scene('A happy, muddy dog, and Dad sitting in the mud with a mop.',
   h('circle', { cx: 206, cy: 26, r: 15, fill: '#FFD166' }), h('path', { d: 'M0 84 Q60 62 120 80 T240 74 V160 H0Z', fill: '#8FD67A' }), h('ellipse', { cx: 122, cy: 136, rx: 112, ry: 20, fill: '#8A5E3B' }), h('ellipse', { cx: 92, cy: 131, rx: 40, ry: 5, fill: '#A87A52' }),
   at({ skin: 1, hair: 'short', hairColor: 1, outfit: 'green', pose: 'cheer' }, 118, 12, 100),
-  h('path', { d: 'M169 91 Q161 86 154 94 Q162 98 169 94 Q176 98 184 94 Q177 86 169 91Z', fill: '#4A2F20' }), // Dad's moustache
+  h('path', { transform: 'translate(-1 -20)', d: 'M169 91 Q161 86 154 94 Q162 98 169 94 Q176 98 184 94 Q177 86 169 91Z', fill: '#4A2F20' }), // Dad's moustache
   h('path', { d: 'M126 128 Q166 112 208 128 L206 142 Q166 150 126 142Z', fill: '#8A5E3B' }), h('g', { fill: '#8A5E3B' }, h('circle', { cx: 150, cy: 104, r: 5 }), h('circle', { cx: 182, cy: 99, r: 4 }), h('circle', { cx: 171, cy: 112, r: 6 })),
   h('path', { d: 'M208 60 L222 126', stroke: '#C99A5B', 'stroke-width': 5, 'stroke-linecap': 'round' }), h('path', { d: 'M212 122l20-4 4 20q-12 5-24 2z', fill: '#F6F1E4', stroke: '#CFC4A8', 'stroke-width': 2 }),
   h('g', {}, h('path', { d: 'M22 102 Q6 88 12 74', fill: 'none', stroke: '#C98A4B', 'stroke-width': 8, 'stroke-linecap': 'round' }), h('rect', { x: 20, y: 92, width: 66, height: 34, rx: 17, fill: '#D99A58' }), h('path', { d: 'M32 118v16M46 120v14M64 120v14M77 118v16', stroke: '#C98A4B', 'stroke-width': 9, 'stroke-linecap': 'round' }),
